@@ -110,6 +110,24 @@ function HomeCarousel(p:WorkspaceProps){
   </div>
  </section>;
 }
+function CustomerCapacityWarning(p:WorkspaceProps){
+ const {t}=useI18n();
+ const navigate=useNavigate();
+ const [info,setInfo]=useState<{used:number;cap:number|null;warning:boolean;full:boolean}|null>(null);
+ useEffect(()=>{
+  if(p.demo)return;
+  let active=true;
+  api<{used:number;cap:number|null;warning:boolean;full:boolean}>('/owner/customer-capacity',p.data.shop.id)
+   .then(r=>{if(active)setInfo(r);}).catch(()=>undefined);
+  return()=>{active=false;};
+ },[p.demo,p.data.shop.id]);
+ if(!info?.warning||info.cap===null)return null;
+ return <aside className={'capacity-warning'+(info.full?' is-full':'')} role="alert">
+  <div><strong>{info.full?t('capacity.fullTitle'):t('capacity.nearTitle')}</strong>
+  <p>{info.full?t('capacity.fullDesc',{cap:info.cap}):t('capacity.nearDesc',{used:info.used,cap:info.cap})}</p></div>
+  <button type="button" className="primary" onClick={()=>navigate(`${p.base}/plano-fio`)}>{t('capacity.upgrade')}</button>
+ </aside>;
+}
 function StaffHome(p:WorkspaceProps){
  const {t,formatDate,formatTime}=useI18n();
  const navigate=useNavigate();
@@ -185,6 +203,8 @@ function StaffHome(p:WorkspaceProps){
    }
 
   </section>
+
+  {role==='OWNER'&&<CustomerCapacityWarning {...p}/>}
 
   {next&&
    <button

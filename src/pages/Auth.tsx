@@ -5,7 +5,8 @@ import { ShopIdentity } from '../components/ShopIdentity';
 import {AuthCaptcha,captchaSiteKey} from '../components/AuthCaptcha';
 import { useEffect,useState,type FormEvent } from 'react';
 import { Link,useLocation,useNavigate } from 'react-router-dom';
-import { supabase,api,getRememberSession,setRememberSession } from '../lib/api';
+import { supabase,api,getRememberSession,setRememberSession,RequestError } from '../lib/api';
+import { ShopFullNotice } from '../components/ShopFullNotice';
 import { Field } from '../components/ui';
 import { CheckCircle2,Eye,EyeOff,LoaderCircle } from 'lucide-react';
 import { OwnerOnboarding } from './OwnerOnboarding';
@@ -478,6 +479,7 @@ function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slu
  const [showConfirmPassword,setShowConfirmPassword]=useState(false);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
+ const [shopFull,setShopFull]=useState(false);
  useEffect(()=>{
   if(!supabase)return;
   let active=true;
@@ -545,6 +547,7 @@ function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slu
 
    onDone();
   }catch(e){
+   if(e instanceof RequestError&&e.code==='SHOP_FULL'){setError('');setShopFull(true);return;}
    setError((e as Error).message);
   }finally{
    setBusy(false);
@@ -580,7 +583,8 @@ function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slu
     </>}
 
     {error&&<p className="notice" role="alert">{error}</p>}
-    <button className="primary full" disabled={busy}>{busy?t('auth.entering'):t('auth.enterShop')}</button>
+    {shopFull&&<ShopFullNotice slug={slug}/>}
+    {!shopFull&&<button className="primary full" disabled={busy}>{busy?t('auth.entering'):t('auth.enterShop')}</button>}
    </form>
    <button type="button" className="text-button" onClick={()=>supabase?.auth.signOut()}>{t('auth.useAnother')}</button>
   </div>

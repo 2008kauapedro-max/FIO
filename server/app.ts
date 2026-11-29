@@ -24,6 +24,7 @@ import { fioPaymentReadiness } from './fio-payment-readiness.js';
 import { fioVisibleClientPlans,fioClientPlanLimit } from '../shared/fio-client-plan-visibility.js';
 import {dispatchPlatformPush,publicPushConfig,validPushEndpoint} from './platform-push.js';
 import {dispatchAppointmentPush} from './appointment-push.js';
+import {customerCapacity,fullShopContacts} from './customer-capacity.js';
 type Authenticator = typeof authenticate;
 
 function serviceDb(){
@@ -415,7 +416,16 @@ export function createApp(authenticator: Authenticator=authenticate) {
      :await a.db.rpc('accept_invitation',{p_token:v.token,p_name:v.displayName});
   if(result.error?.message?.includes('PHONE_ALREADY_IN_USE'))throw new ApiError(409,'PHONE_ALREADY_IN_USE','Este telefone já está vinculado a outra conta FIO.');
   if(result.error?.message?.includes('INVALID_PHONE'))throw new ApiError(400,'INVALID_PHONE','Informe um WhatsApp/telefone válido.');
+  if(v.mode==='join'&&result.error?.message?.includes('PLAN_CAPACITY'))throw new ApiError(409,'SHOP_FULL','Essa barbearia não está aceitando novos cadastros no momento. Fale com ela.');
   dbError(result.error);res.status(201).json({barbershopId:result.data});
+ });
+ app.post('/api/onboarding/shop-contacts',rateLimitByUser('shop-contacts',600_000,10),async(req,res)=>{
+  const v=z.object({slug:z.string().regex(/^[a-z0-9-]{3,60}$/)}).strict().parse(req.body);
+  res.set('Cache-Control','no-store').json(await fullShopContacts(serviceDb(),v.slug));
+ });
+ app.get('/api/owner/customer-capacity',async(req,res)=>{
+  const a=res.locals.auth as AuthContext,c=await tenant(a,req);requireOwner(c);
+  res.set('Cache-Control','no-store').json(await customerCapacity(serviceDb(),c.shopId));
  });
  app.get('/api/onboarding/progress',async(req,res)=>{
   const a=res.locals.auth as AuthContext,c=await tenant(a,req);requireOwner(c);
