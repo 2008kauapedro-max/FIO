@@ -197,8 +197,19 @@ async function providerRequest(fetcher:Fetcher,path:string,init:RequestInit={},r
  try{response=await fetcher(`${BASE}${path}`,{...init,headers:{Accept:'application/json',Authorization:`Bearer ${token}`,...(init.body?{'Content-Type':'application/json'}:{}),...(init.headers??{})},signal:init.signal??AbortSignal.timeout(15000)});}catch{throw new ApiError(503,'SYNCPAY_UNAVAILABLE','Não foi possível acessar a cobrança agora. Tente novamente em instantes.');}
  if(response.status===401&&retry401){tokenCache=null;try{await getAccessToken(fetcher,true);}catch(e){throw providerApiError(e);}return providerRequest(fetcher,path,init,false);}
  const payload=await parseJson(response);
- if(!response.ok)throw providerApiError(new SyncpayHttpError(response.status,payload));
+ if(!response.ok){logSyncpayHttpError(path,init.method??'GET',response.status,payload);throw providerApiError(new SyncpayHttpError(response.status,payload));}
  return payload;
+}
+
+// Registra o motivo da recusa da SyncPay (sem tokens, CPF, e-mail ou telefone)
+// para conseguir corrigir erros como "Nao foi possivel criar a cobranca".
+function logSyncpayHttpError(path:string,method:string,status:number,payload:unknown){
+ const p=payload&&typeof payload==='object'?payload as Record<string,unknown>:{};
+ const mask=(value:unknown)=>String(typeof value==='string'?value:JSON.stringify(value)??'')
+  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'<email>')
+  .replace(/\d{6,}/g,'<num>')
+  .slice(0,600);
+ console.warn(JSON.stringify({evt:'syncpay_http_error',method,path:path.replace(/\/[A-Za-z0-9._-]{16,}/g,'/:id'),status,message:mask(p.message??''),error:mask(p.error??p.error_code??''),errors:mask(p.errors??''),action:mask(p.action??'')}));
 }
 
 function providerApiError(error:unknown):ApiError{

@@ -51,6 +51,7 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
  const [operationMode,setOperationMode]=useState<'SHOP'|'SOLO'>('SHOP'),[name,setName]=useState(''),[slug,setSlug]=useState(''),[slugTouched,setSlugTouched]=useState(false),[displayName,setDisplayName]=useState(''),[ownerPhone,setOwnerPhone]=useState(''),[whatsapp,setWhatsapp]=useState(''),[instagram,setInstagram]=useState(''),[address,setAddress]=useState(''),[amenities,setAmenities]=useState<string[]>([]),[services,setServices]=useState<Service[]>(()=>serviceDefaults(t)),[schedules,setSchedules]=useState<DaySchedule[]>(scheduleDefaults),[hoursSaved,setHoursSaved]=useState(false),[paletteKey,setPaletteKey]=useState('fio-black'),[themeMode,setThemeMode]=useState<'light'|'dark'>('dark'),[customAccent,setCustomAccent]=useState('#ffffff'),[logoPath,setLogoPath]=useState<string|null>(null),[coverPath,setCoverPath]=useState<string|null>(null),[backgroundPath,setBackgroundPath]=useState<string|null>(null);
 
  const publicLink=shopId&&slug?`${window.location.origin}/${slug}`:'';
+ const [confirmed,setConfirmed]=useState<number[]>([]);
  const qrRef=useRef<HTMLDivElement>(null);
 
  useEffect(()=>{
@@ -175,6 +176,25 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
  const validSchedules=schedules.filter(d=>d.enabled&&d.opensAt<d.closesAt);
  const savedActiveServices=services.filter(s=>s.id&&s.active&&validService(s));
  const missingRequirements=[!whatsapp.replace(/\D/g,'').match(/^\d{10,15}$/)?t('onboarding.reqWhatsapp'):null,!savedActiveServices.length?t('onboarding.reqService'):null,!hoursSaved||!validSchedules.length?t('onboarding.reqHours'):null,!logoPath?(operationMode==='SOLO'?t('onboarding.reqProLogo'):t('onboarding.reqShopLogo')):null].filter(Boolean) as string[];
+ // Revisao final: cada area precisa ser conferida antes de ativar.
+ const reviewSections=[
+  {step:1,title:t('onboarding.reviewInfo'),rows:[
+   {label:t('onboarding.reviewName'),value:name||'—'},
+   {label:t('onboarding.reviewLink'),value:publicLink?publicLink.replace(/^https?:\/\//,''):'—'},
+   {label:'WhatsApp',value:whatsapp||t('onboarding.reviewEmpty'),muted:!whatsapp},
+   {label:'Instagram',value:instagram||t('onboarding.reviewEmpty'),muted:!instagram},
+   {label:t('onboarding.reviewAddress'),value:address||t('onboarding.reviewEmpty'),muted:!address}
+  ]},
+  {step:2,title:t('onboarding.reviewServices'),rows:savedActiveServices.length?savedActiveServices.map(sv=>({label:sv.name,value:`${sv.duration_minutes} min · ${formatCurrency(sv.price_cents/100)}`,photo:serviceImageUrl(sv.image_path)||undefined})):[{label:t('onboarding.reviewServices'),value:t('onboarding.reviewEmpty'),muted:true}]},
+  {step:3,title:t('onboarding.reviewHours'),rows:weekdays.map(([value,,longKey])=>{const d=schedules.find(x=>x.weekday===Number(value));const open=Boolean(d?.enabled&&d.opensAt<d.closesAt);return {label:t(longKey),value:open?`${d!.opensAt} – ${d!.closesAt}`:t('onboarding.reviewClosed'),muted:!open};})},
+  {step:4,title:t('onboarding.reviewIdentity'),rows:[
+   {label:t('onboarding.logo'),value:logoPath?t('onboarding.reviewSent'):t('onboarding.reviewEmpty'),photo:logoPreview||undefined,muted:!logoPath},
+   {label:t('onboarding.reviewColors'),value:`${selectedPalette?.label??t('onboarding.custom')} · ${themeMode==='dark'?t('onboarding.dark'):t('onboarding.light')}`}
+  ]}
+ ] as {step:number;title:string;rows:{label:string;value:string;photo?:string;muted?:boolean}[]}[];
+ const confirmedCount=reviewSections.filter(x=>confirmed.includes(x.step)).length;
+ const allConfirmed=confirmedCount===reviewSections.length;
+ const editSection=(target:number)=>{setConfirmed(xs=>xs.filter(x=>x!==target));setError('');setNotice('');setStep(target);};
 
  async function saveSetup(id:string,next:number,markComplete:boolean,extra:Record<string,unknown>={}){
   const nextCompleted=markComplete?Array.from(new Set([...completed,step])).sort():completed.filter(x=>x!==step);
@@ -341,7 +361,21 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
  ):step===2?services.some(s=>s.active&&validService(s)):step===3?validSchedules.length>0:step===4?Boolean(paletteKey&&logoPath):true;
 
  if(loading)return <div className="owner-onboarding ob-loading">{t('onboarding.loading')}</div>;
- if(success)return <div className="owner-onboarding ob-success"><span className="ob-success-mark"><Check/></span><p className="eyebrow">{t('onboarding.readyEyebrow')}</p><h1>{operationMode==='SOLO'?t('onboarding.soloReady'):t('onboarding.shopReady')}</h1><p className="ob-muted">{t('onboarding.spaceAvailable')}</p><div className="ob-success-actions"><a href={`/${slug}`} target="_blank" rel="noreferrer"><ExternalLink size={16}/>{t('onboarding.viewClient')}</a><button onClick={()=>void copy()}><Copy size={16}/>{t('onboarding.copyLink')}</button><button onClick={()=>void share()}><Share2 size={16}/>{t('onboarding.share')}</button><button onClick={onDone}>{t('onboarding.enterManagement')}</button></div><div className="ob-qr"><div className="ob-qr-code" ref={qrRef} aria-label={t('onboarding.qrLabel')}><QRCodeSVG value={publicLink} size={180} level="M" includeMargin bgColor="#ffffff" fgColor="#000000"/></div><div className="ob-qr-downloads"><button type="button" className="secondary" onClick={()=>void downloadQr('png')}>Baixar PNG</button><button type="button" className="secondary" onClick={()=>void downloadQr('svg')}>Baixar SVG</button><button type="button" className="secondary" onClick={()=>void downloadQr('pdf')}>Baixar PDF</button></div></div></div>;
+ if(success)return <div className="owner-onboarding ob-success ob-success-v2">
+  <header className="ob-success-hero"><span className="ob-success-mark"><Check/></span><p className="eyebrow">{t('onboarding.readyEyebrow')}</p><h1>{operationMode==='SOLO'?t('onboarding.soloReady'):t('onboarding.shopReady')}</h1><p className="ob-muted">{t('onboarding.successShareDesc')}</p></header>
+  <section className="ob-success-card">
+   <h2>{t('onboarding.successLinkTitle')}</h2>
+   <div className="ob-success-link"><span>{publicLink.replace(/^https?:\/\//,'')}</span><button type="button" onClick={()=>void copy()} aria-label={t('onboarding.copyLink')}><Copy size={16}/></button></div>
+   <div className="ob-success-row"><button type="button" onClick={()=>void share()}><Share2 size={16}/>{t('onboarding.share')}</button><a href={`/${slug}`} target="_blank" rel="noreferrer"><ExternalLink size={16}/>{t('onboarding.viewClient')}</a></div>
+  </section>
+  <section className="ob-success-card ob-success-qr">
+   <div><h2>{t('onboarding.successQrTitle')}</h2><p className="ob-muted ob-small">{t('onboarding.successQrDesc')}</p></div>
+   <div className="ob-qr-code" ref={qrRef} aria-label={t('onboarding.qrLabel')}><QRCodeSVG value={publicLink} size={168} level="M" includeMargin bgColor="#ffffff" fgColor="#000000"/></div>
+   <div className="ob-qr-downloads"><button type="button" className="secondary" onClick={()=>void downloadQr('png')}>PNG</button><button type="button" className="secondary" onClick={()=>void downloadQr('svg')}>SVG</button><button type="button" className="secondary" onClick={()=>void downloadQr('pdf')}>PDF</button></div>
+  </section>
+  <p className="ob-muted ob-small ob-success-later">{t('onboarding.successLater')}</p>
+  <button type="button" className="ob-primary ob-success-enter" onClick={onDone}>{t('onboarding.enterManagement')}<ChevronRight size={17}/></button>
+ </div>;
  if(!shopId&&step!==1)return null;
 
  return <main className="owner-onboarding" style={previewStyle}>
@@ -426,16 +460,24 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
    </>}
 
    {step===5&&<>
-    <p className="ob-eyebrow">{t('onboarding.reviewEyebrow')}</p><h1>{t('onboarding.reviewTitle')}</h1><p className="ob-muted">{t('onboarding.reviewDesc')}</p>
-    <div className="ob-review"><div><strong>{name||(operationMode==='SOLO'?t('onboarding.yourProfile'):t('onboarding.yourShop'))}</strong><span>{t(savedActiveServices.length===1?'onboarding.serviceSaved':'onboarding.servicesSaved',{count:savedActiveServices.length})}</span>{scheduleSummary(schedules,t).map(line=><span key={line}>{line}</span>)}<span>{whatsapp?t('onboarding.whatsappConfigured'):t('onboarding.whatsappPending')}</span><span>{logoPath?t('onboarding.logoReady'):t('onboarding.logoPending')}</span></div><div className="ob-review-preview" style={previewStyle}><strong>{name||(operationMode==='SOLO'?t('onboarding.yourProfile'):t('onboarding.yourShop'))}</strong><small>{selectedPalette?.label??t('onboarding.custom')} · {t('onboarding.theme',{theme:themeMode==='dark'?t('onboarding.dark').toLowerCase():t('onboarding.light').toLowerCase()})}</small></div></div>
-    {missingRequirements.length?<div className="ob-required"><strong>{t('onboarding.missing')}</strong>{missingRequirements.map(item=><span key={item}>• {item}</span>)}</div>:<div className="ob-ready"><Check size={17}/><span>{t('onboarding.ready')}</span></div>}
+    <p className="ob-eyebrow">{t('onboarding.reviewEyebrow')}</p><h1>{t('onboarding.reviewTitle')}</h1><p className="ob-muted">{t('onboarding.reviewCheckDesc')}</p>
+    <div className="ob-check-list">
+     {reviewSections.map(section=>{const ok=confirmed.includes(section.step);return <section key={section.step} className={'ob-check'+(ok?' is-ok':'')}>
+      <header><span className="ob-check-number">{ok?<Check size={15}/>:section.step}</span><h2>{section.title}</h2><button type="button" className="ob-check-edit" onClick={()=>editSection(section.step)}>{t('onboarding.reviewEdit')}</button></header>
+      <dl>{section.rows.map(row=><div key={row.label} className={row.muted?'is-muted':''}><dt>{row.label}</dt><dd>{row.photo?<img src={row.photo} alt=""/>:null}{row.value}</dd></div>)}</dl>
+      <button type="button" className={ok?'ob-check-confirm is-ok':'ob-check-confirm'} aria-pressed={ok} onClick={()=>setConfirmed(xs=>ok?xs.filter(x=>x!==section.step):[...xs,section.step])}>{ok?<><Check size={16}/>{t('onboarding.reviewConfirmed')}</>:t('onboarding.reviewConfirm')}</button>
+     </section>;})}
+    </div>
+    {missingRequirements.length?<div className="ob-required"><strong>{t('onboarding.missing')}</strong>{missingRequirements.map(item=><span key={item}>• {item}</span>)}</div>
+     :allConfirmed?<div className="ob-ready"><Check size={17}/><span>{t('onboarding.ready')}</span></div>
+     :<p className="ob-muted ob-small">{t('onboarding.reviewPending',{count:reviewSections.length-confirmedCount})}</p>}
    </>}
    {error&&<p className="ob-error" role="alert">{error}</p>}
   </section>
   <footer className="ob-footer">
    <button type="button" className="ob-secondary" disabled={step===1||busy} onClick={()=>{setError('');setNotice('');setStep(s=>Math.max(1,s-1));}}><ChevronLeft size={17}/>{t('onboarding.back')}</button>
    {step>=2&&step<=4&&<button type="button" className="ob-skip" disabled={busy} onClick={()=>void skipStep()}>{t('onboarding.skip')}</button>}
-   {step<5?<button type="button" className="ob-primary" disabled={!canContinue||busy} onClick={()=>void nextStep()}>{busy?t('onboarding.saving'):t('onboarding.continue')}<ChevronRight size={17}/></button>:<button type="button" className="ob-primary" disabled={busy||missingRequirements.length>0} onClick={()=>void activate()}>{busy?t('onboarding.activating'):t('onboarding.activate')}<Check size={17}/></button>}
+   {step<5?<button type="button" className="ob-primary" disabled={!canContinue||busy} onClick={()=>void nextStep()}>{busy?t('onboarding.saving'):t('onboarding.continue')}<ChevronRight size={17}/></button>:<button type="button" className="ob-primary" disabled={busy||missingRequirements.length>0||!allConfirmed} onClick={()=>void activate()}>{busy?t('onboarding.activating'):t('onboarding.activate')}<Check size={17}/></button>}
   </footer>
  </main>;
 }

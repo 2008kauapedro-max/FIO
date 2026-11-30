@@ -124,9 +124,15 @@ describe('polimento final ao vivo',()=>{
     "route:`${base}/agenda`"
    );
 
+  // Configuracoes e Agenda sao mostradas no menu, com a maozinha indicando onde tocar.
   expect(tour)
    .toContain(
-    "route:`${base}/configuracoes`"
+    "target:'nav-configuracoes'"
+   );
+
+  expect(tour)
+   .toContain(
+    "target:'nav-agenda'"
    );
 
   expect(tour)

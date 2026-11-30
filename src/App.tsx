@@ -121,6 +121,7 @@ function currentLoadingBrand():LoadingBrand|null{
  return Object.values(readLoadingBrands()).find(brand=>brand.slug===slug)??null;
 }
 
+let loadingShown=false;
 function AppLoading(){
  const {t}=useI18n();
 
@@ -155,8 +156,11 @@ function AppLoading(){
   );
  },[platform]);
 
+ // Uma unica tela de abertura: so a logo, parada. Ela pode ser montada varias
+ // vezes durante a abertura (login, contas, dados); o fade so roda na primeira.
+ const [firstShow]=useState(()=>{const first=!loadingShown;loadingShown=true;return first;});
  return <div
-  className="fio-loading-screen fio-loading-screen--brand"
+  className={'fio-loading-screen fio-loading-screen--brand fio-loading-calm'+(firstShow?' is-first':'')}
   role="status"
   aria-label={t('app.loadingAria')}
  >
@@ -164,19 +168,6 @@ function AppLoading(){
    ?<img className="fio-loading-brand-logo" src={brand.logo} alt={brand.name}/>
    :<img className="fio-loading-brand-logo is-fio" src="/FIOlogo+nome/Branco.png" alt="FIO"/>
   }
-
-  <div className="fio-loading-copy">
-   {brand?.name&&!platform&&<strong>{brand.name}</strong>}
-
-   <span>{t('ui.loading')}</span>
-  </div>
-
-  <div
-   className="fio-loading-progress"
-   aria-hidden="true"
-  >
-   <i/>
-  </div>
  </div>;
 }
 
@@ -349,6 +340,8 @@ export default function App(){
  },[session?.user.id,shopId,isPlatform,isPublicPortal,onboardingShopId,refresh,activeRole]);
 
  useEffect(()=>{setMenu(false);},[location.pathname]);
+ // Cada tela nova abre no topo, nao na posicao de rolagem da anterior.
+ useEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});document.querySelectorAll<HTMLElement>('main').forEach(el=>{el.scrollTop=0;});},[location.pathname]);
  useEffect(()=>{
   if(!menu)return;
   const previous=document.activeElement as HTMLElement|null;

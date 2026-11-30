@@ -10,7 +10,12 @@ type Step={
  text:string;
  route?:string;
  menu?:boolean;
+ // Mostra a maozinha indicando onde tocar.
+ tap?:boolean;
 };
+
+// Alvos que sao a pagina inteira: o tutorial rola para o topo em vez do meio.
+const PAGE_TARGETS=new Set(['overview','agenda-page','settings-page','support-page']);
 
 type Position={
  top:number;
@@ -56,25 +61,30 @@ export function GuidedTour({
    menu:true
   };
 
+  // Agenda, Configuracoes e Ajuda: mostra o botao no menu com a maozinha,
+  // em vez de abrir a tela no meio da pagina.
   const agenda:Step={
-   target:'agenda-page',
+   target:'nav-agenda',
    title:t('tour.agendaTitle'),
-   text:t('tour.agendaText'),
-   route:`${base}/agenda`
+   text:t('tour.agendaMenuText'),
+   menu:true,
+   tap:true
   };
 
   const settings:Step={
-   target:'settings-page',
+   target:'nav-configuracoes',
    title:t('tour.settingsTitle'),
-   text:t('tour.settingsText'),
-   route:`${base}/configuracoes`
+   text:role==='OWNER'?t('tour.settingsMenuOwner'):t('tour.settingsMenuText'),
+   menu:true,
+   tap:true
   };
 
   const support:Step={
-   target:'support-page',
+   target:'nav-suporte',
    title:t('tour.supportTitle'),
-   text:t('tour.supportText'),
-   route:`${base}/suporte`
+   text:t('tour.supportMenuText'),
+   menu:true,
+   tap:true
   };
 
   const feedback:Step[]=[
@@ -82,7 +92,8 @@ export function GuidedTour({
     target:'feedback',
     title:t('tour.feedbackTitle'),
     text:t('tour.feedbackText'),
-    route:`${base}/suporte`
+    route:`${base}/suporte`,
+    tap:true
    },
    {
     target:'feedback-message',
@@ -94,7 +105,8 @@ export function GuidedTour({
     target:'feedback-send',
     title:t('tour.sendTitle'),
     text:t('tour.sendText'),
-    route:`${base}/suporte`
+    route:`${base}/suporte`,
+    tap:true
    }
   ];
 
@@ -110,10 +122,10 @@ export function GuidedTour({
   return [
    {
     target:'overview',
-    title:t('tour.overviewTitle'),
+    title:t('tour.homeTitle'),
     text:role==='OWNER'
-     ?t('tour.overviewOwner')
-     :t('tour.overviewBarber'),
+     ?t('tour.homeOwner')
+     :t('tour.homeBarber'),
     route:base
    },
    navigation,
@@ -227,10 +239,15 @@ export function GuidedTour({
    );
 
    if(!scrolled){
-    target.scrollIntoView({
-     block:'center',
-     behavior:'instant'
-    });
+    if(PAGE_TARGETS.has(step.target)){
+     window.scrollTo({top:0,left:0,behavior:'instant'});
+     document.querySelectorAll<HTMLElement>('main').forEach(el=>{el.scrollTop=0;});
+    }else{
+     target.scrollIntoView({
+      block:step.target.startsWith('nav-')?'nearest':'center',
+      behavior:'instant'
+     });
+    }
 
     scrolled=true;
    }
@@ -447,6 +464,17 @@ export function GuidedTour({
     />
    }
   </svg>
+
+  {rect&&step.tap&&
+   <span
+    className="fio-tour-hand"
+    aria-hidden="true"
+    style={{
+     top:Math.min(window.innerHeight-56,rect.top+rect.height/2),
+     left:Math.min(window.innerWidth-56,rect.left+Math.min(rect.width-24,rect.width/2+40))
+    }}
+   >👆</span>
+  }
 
   <div
    ref={dialog}

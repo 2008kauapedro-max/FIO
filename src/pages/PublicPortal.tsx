@@ -1,4 +1,5 @@
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
+import { detectClientPlatform,type ClientPlatform } from '../lib/platform';
 import { serviceImageUrl } from '../lib/service-image';
 import { useEffect,useMemo,useState,type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -13,7 +14,6 @@ type PublicData={shop:PublicShop;palette?:PublicPalette|null;services:{id:string
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
 type PortalTab='services'|'details'|'team';
 type InstallPlatform='android'|'windows'|'mac'|'iphone';
-type ClientPlatform=InstallPlatform|'other';
 
 function pathSlug(pathname:string){
  const parts=pathname.split('/').filter(Boolean);
@@ -25,16 +25,6 @@ function standaloneMode(){
  return typeof window!=='undefined'&&(window.matchMedia?.('(display-mode: standalone)').matches||(navigator as Navigator&{standalone?:boolean}).standalone===true);
 }
 
-function detectClientPlatform():ClientPlatform{
- if(typeof navigator==='undefined')return 'other';
- const ua=navigator.userAgent.toLowerCase();
- const iPadDesktop=navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
- if(/iphone|ipad|ipod/.test(ua)||iPadDesktop)return 'iphone';
- if(/android/.test(ua))return 'android';
- if(/windows/.test(ua))return 'windows';
- if(/macintosh|mac os x/.test(ua))return 'mac';
- return 'other';
-}
 
 
 function publicMapsUrl(address:string){
