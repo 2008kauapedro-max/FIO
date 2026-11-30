@@ -155,7 +155,7 @@ export function createApp(authenticator: Authenticator=authenticate) {
   const shop=await db.from('barbershops').select('id,name,slug,operation_mode,public_title,public_description,logo_url,cover_url,background_url,accent_color,logo_asset_path,cover_asset_path,background_asset_path,theme_mode,palette_key,custom_accent,whatsapp,instagram,address').eq('slug',slug).eq('onboarding_completed',true).neq('platform_status','suspended').maybeSingle();dbError(shop.error);
   if(!shop.data) throw new ApiError(404,'NOT_FOUND','Barbearia não encontrada.');
   const [services,team,palette,billing]=await Promise.all([
-   db.from('services').select('id,name,description,duration_minutes,price_cents').eq('barbershop_id',shop.data.id).eq('active',true).order('name'),
+   db.from('services').select('id,name,description,duration_minutes,price_cents,image_path').eq('barbershop_id',shop.data.id).eq('active',true).order('name'),
    db.from('memberships').select('user_id,display_name,role,avatar_url').eq('barbershop_id',shop.data.id).in('role',['OWNER','BARBER']).eq('active',true).order('display_name'),
    db.from('shop_palettes').select('*').eq('palette_key',shop.data.palette_key??'fio-black').maybeSingle(),
    db.from('saas_subscriptions').select('plan,status,expires_at,starts_at,retained_paid_until,verified_paid_until').eq('barbershop_id',shop.data.id).maybeSingle()
@@ -432,7 +432,7 @@ export function createApp(authenticator: Authenticator=authenticate) {
   const [progress,shop,services,hours,amenities,palettes]=await Promise.all([
    a.db.from('onboarding_progress').select('*').eq('barbershop_id',c.shopId).maybeSingle(),
    a.db.from('barbershops').select('id,name,slug,timezone,operation_mode,owner_accepts_bookings,public_title,public_description,logo_url,cover_url,background_url,accent_color,onboarding_step,onboarding_completed,whatsapp,instagram,address,theme_mode,palette_key,custom_accent,logo_asset_path,cover_asset_path,background_asset_path').eq('id',c.shopId).single(),
-   a.db.from('services').select('id,name,description,duration_minutes,price_cents,active').eq('barbershop_id',c.shopId).order('name'),
+   a.db.from('services').select('id,name,description,duration_minutes,price_cents,active,image_path').eq('barbershop_id',c.shopId).order('name'),
    a.db.from('business_hours').select('weekday,opens_at,closes_at').eq('barbershop_id',c.shopId).order('weekday'),
    a.db.from('shop_amenities').select('amenity_key,enabled').eq('barbershop_id',c.shopId).eq('enabled',true),
    a.db.from('shop_palettes').select('*').order('palette_key')
@@ -446,8 +446,10 @@ export function createApp(authenticator: Authenticator=authenticate) {
   const progress=await a.db.rpc('save_onboarding_progress',{p_shop:c.shopId,p_step:v.step,p_completed:v.completedSteps,p_draft:v.draft});dbError(progress.error);res.json({ok:true});
  });
  app.post('/api/onboarding/services',async(req,res)=>{
-  const a=res.locals.auth as AuthContext,c=await tenant(a,req);requireOwner(c);const v=z.object({id:z.uuid().optional(),name:z.string().trim().min(2).max(100),description:z.string().trim().max(500).default(''),durationMinutes:z.number().int().min(10).max(240),priceCents:z.number().int().min(0).max(1000000),active:z.boolean().default(true)}).strict().parse(req.body);
-  const q=v.id?a.db.from('services').update({name:v.name,description:v.description||null,duration_minutes:v.durationMinutes,price_cents:v.priceCents,active:v.active}).eq('id',v.id).eq('barbershop_id',c.shopId):a.db.from('services').insert({barbershop_id:c.shopId,name:v.name,description:v.description||null,duration_minutes:v.durationMinutes,price_cents:v.priceCents});
+  const a=res.locals.auth as AuthContext,c=await tenant(a,req);requireOwner(c);const v=z.object({id:z.uuid().optional(),name:z.string().trim().min(2).max(100),description:z.string().trim().max(500).default(''),durationMinutes:z.number().int().min(10).max(240),priceCents:z.number().int().min(0).max(1000000),active:z.boolean().default(true),imagePath:z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/service-[0-9]{13}\.webp$/).nullable().optional()}).strict().parse(req.body);
+  if(v.imagePath&&!v.imagePath.startsWith(c.shopId+'/'))throw new ApiError(400,'INVALID_IMAGE','Imagem inválida para esta barbearia.');
+  const image=v.imagePath===undefined?{}:{image_path:v.imagePath};
+  const q=v.id?a.db.from('services').update({name:v.name,description:v.description||null,duration_minutes:v.durationMinutes,price_cents:v.priceCents,active:v.active,...image}).eq('id',v.id).eq('barbershop_id',c.shopId):a.db.from('services').insert({barbershop_id:c.shopId,name:v.name,description:v.description||null,duration_minutes:v.durationMinutes,price_cents:v.priceCents,...image});
   const r=await q.select().single();dbError(r.error);res.status(v.id?200:201).json(r.data);
  });
  app.patch('/api/settings/owner-booking',async(req,res)=>{
@@ -598,12 +600,14 @@ export function createApp(authenticator: Authenticator=authenticate) {
  });
  app.post('/api/services',async(req,res)=>{
   const c=ctx(res);requireOwner(c);
-  const v=z.object({name:z.string().trim().min(2).max(100),description:z.string().trim().max(500).default(''),duration_minutes:z.number().int().min(10).max(240),price_cents:z.number().int().min(0).max(1000000)}).strict().parse(req.body);
+  const v=z.object({name:z.string().trim().min(2).max(100),description:z.string().trim().max(500).default(''),duration_minutes:z.number().int().min(10).max(240),price_cents:z.number().int().min(0).max(1000000),image_path:z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/service-[0-9]{13}\.webp$/).nullable().optional()}).strict().parse(req.body);
+  if(v.image_path&&!v.image_path.startsWith(c.shopId+'/'))throw new ApiError(400,'INVALID_IMAGE','Imagem inválida para esta barbearia.');
   const r=await c.db.from('services').insert({...v,barbershop_id:c.shopId}).select().single();dbError(r.error);res.status(201).json(r.data);
  });
  app.patch('/api/services/:id',async(req,res)=>{
   const c=ctx(res);requireOwner(c);const id=z.uuid().parse(req.params.id);
-  const v=z.object({name:z.string().trim().min(2).max(100).optional(),description:z.string().trim().max(500).optional(),duration_minutes:z.number().int().min(10).max(240).optional(),price_cents:z.number().int().min(0).max(1000000).optional(),active:z.boolean().optional()}).strict().parse(req.body);
+  const v=z.object({name:z.string().trim().min(2).max(100).optional(),description:z.string().trim().max(500).optional(),duration_minutes:z.number().int().min(10).max(240).optional(),price_cents:z.number().int().min(0).max(1000000).optional(),active:z.boolean().optional(),image_path:z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/service-[0-9]{13}\.webp$/).nullable().optional()}).strict().parse(req.body);
+  if(v.image_path&&!v.image_path.startsWith(c.shopId+'/'))throw new ApiError(400,'INVALID_IMAGE','Imagem inválida para esta barbearia.');
   const r=await c.db.from('services').update(v).eq('id',id).eq('barbershop_id',c.shopId).select().single();dbError(r.error);res.json(r.data);
  });
  app.post('/api/customers',async(req,res)=>{

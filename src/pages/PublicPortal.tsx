@@ -1,4 +1,5 @@
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
+import { serviceImageUrl } from '../lib/service-image';
 import { useEffect,useMemo,useState,type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Clock3,Download,ExternalLink,Info,MapPin,Search,Scissors,Share2,Smartphone,SquarePlus,Users,X } from 'lucide-react';
@@ -8,7 +9,7 @@ import {useI18n} from '../i18n';
 
 type PublicShop={id:string;name:string;slug:string;operation_mode?:'SHOP'|'SOLO';public_title?:string|null;public_description?:string|null;logo_url?:string|null;cover_url?:string|null;background_url?:string|null;accent_color?:string|null;theme_mode?:'light'|'dark';palette_key?:string|null;custom_accent?:string|null;whatsapp?:string|null;instagram?:string|null;address?:string|null};
 type PublicPalette={light_background:string;light_surface:string;light_surface_secondary?:string;light_text:string;light_text_muted:string;light_accent:string;dark_background:string;dark_surface:string;dark_surface_secondary?:string;dark_text:string;dark_text_muted:string;dark_accent:string};
-type PublicData={shop:PublicShop;palette?:PublicPalette|null;services:{id:string;name:string;description?:string|null;duration_minutes:number;price_cents:number}[];team:{user_id:string;display_name:string;role:'OWNER'|'BARBER';avatar_url?:string|null}[];subscriptionPlans:{id:string;name:string;description?:string|null;cuts:number;validity_days:number;price_cents:number;active:boolean}[]};
+type PublicData={shop:PublicShop;palette?:PublicPalette|null;services:{id:string;name:string;description?:string|null;duration_minutes:number;price_cents:number;image_path?:string|null}[];team:{user_id:string;display_name:string;role:'OWNER'|'BARBER';avatar_url?:string|null}[];subscriptionPlans:{id:string;name:string;description?:string|null;cuts:number;validity_days:number;price_cents:number;active:boolean}[]};
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
 type PortalTab='services'|'details'|'team';
 type InstallPlatform='android'|'windows'|'mac'|'iphone';
@@ -254,7 +255,7 @@ export function PublicPortal(){
     <label className="booking-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('public.searchService')} aria-label={t('public.searchServiceAria')}/></label>
     <div className="booking-service-list">
      {filteredServices.map(service=><article key={service.id} className="booking-service-row">
-      <span className="booking-service-icon"><Scissors size={18}/></span>
+      {service.image_path?<img className="booking-service-photo" src={serviceImageUrl(service.image_path)} alt="" loading="lazy"/>:<span className="booking-service-icon"><Scissors size={18}/></span>}
       <div className="booking-service-main"><strong>{service.name}</strong>{service.description&&<p>{service.description}</p>}<div><b>{formatCurrency(service.price_cents/100,'BRL')}</b><span><Clock3 size={12}/>{service.duration_minutes} min</span></div></div>
       <button className="booking-service-action" onClick={()=>requireApp(t('public.installForService',{service:service.name,title}))}>{t('public.book')}</button>
      </article>)}

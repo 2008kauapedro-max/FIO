@@ -1,11 +1,12 @@
-export type ImagePreset='avatar'|'feed'|'logo'|'cover'|'background';
+export type ImagePreset='avatar'|'feed'|'logo'|'cover'|'background'|'service';
 
 const PRESETS:Record<ImagePreset,{maxWidth:number;maxHeight:number;quality:number}>={
  avatar:{maxWidth:512,maxHeight:512,quality:.82},
  feed:{maxWidth:1600,maxHeight:1600,quality:.82},
  logo:{maxWidth:900,maxHeight:900,quality:.9},
  cover:{maxWidth:1800,maxHeight:1200,quality:.82},
- background:{maxWidth:1800,maxHeight:1800,quality:.8}
+ background:{maxWidth:1800,maxHeight:1800,quality:.8},
+ service:{maxWidth:1000,maxHeight:1000,quality:.82}
 };
 
 const allowed=new Set(['image/jpeg','image/png','image/webp']);

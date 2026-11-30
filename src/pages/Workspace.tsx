@@ -15,6 +15,7 @@ import { money } from '../../shared/domain';
 import { fioPlanPublicName } from '../../shared/fio-plans';
 import { historyToCsv,type HistoryAppointment } from '../lib/appointment-history';
 import { api,supabase } from '../lib/api';
+import { serviceImageUrl,uploadServiceImage } from '../lib/service-image';
 import { optimizeImage } from '../lib/images';
 import { QRCodeSVG } from 'qrcode.react';
 import { downloadQrCode,type QrFormat } from '../lib/qr-export';
@@ -1575,8 +1576,17 @@ export function Services(p:WorkspaceProps){
  const [description,setDescription]=useState('');
  const [price,setPrice]=useState('65');
  const [duration,setDuration]=useState('45');
+ const [imagePath,setImagePath]=useState<string|null>(null);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
+
+ async function pickImage(file?:File){
+  if(!file)return;
+  setBusy(true);setError('');
+  try{setImagePath(await uploadServiceImage(data.shop.id,file));}
+  catch(err){setError((err as Error).message);}
+  finally{setBusy(false);}
+ }
 
  const durationPresets=[15,30,45,60,90,120];
  const numericPrice=Number(String(price).replace(',','.'));
@@ -1591,7 +1601,8 @@ export function Services(p:WorkspaceProps){
    name:name.trim(),
    description:description.trim(),
    duration_minutes:Number(duration),
-   price_cents:Math.round(Number(String(price).replace(',','.'))*100)
+   price_cents:Math.round(Number(String(price).replace(',','.'))*100),
+   image_path:imagePath
   };
   try{
    if(p.demo){
@@ -1620,6 +1631,7 @@ export function Services(p:WorkspaceProps){
   setDescription(service?.description??'');
   setPrice(service?String(service.price_cents/100):'65');
   setDuration(service?String(service.duration_minutes):'45');
+  setImagePath(service?.image_path??null);
   setError('');
   setModal(true);
  }
@@ -1641,7 +1653,8 @@ export function Services(p:WorkspaceProps){
   {services.length?
    <div className="service-catalog">
     {services.map(service=>
-     <article className="service-card-clean" key={service.id}>
+     <article className={'service-card-clean'+(service.image_path?' has-photo':'')} key={service.id}>
+      {service.image_path&&<img className="service-card-photo" src={serviceImageUrl(service.image_path)} alt="" loading="lazy"/>}
       <div className="service-card-copy">
        <h2>{service.name}</h2>
        {service.description&&<p>{service.description}</p>}
@@ -1705,6 +1718,18 @@ export function Services(p:WorkspaceProps){
        />
        <span className="field-counter">{description.length}/500</span>
       </Field>
+
+      <div className="service-photo-field">
+       {imagePath?<img src={serviceImageUrl(imagePath)} alt=""/>:<span className="service-photo-empty"><ImagePlus size={20}/></span>}
+       <div>
+        <strong>{t('onboarding.servicePhoto')} <small>{t('onboarding.optional')}</small></strong>
+        <small>{t('onboarding.servicePhotoHint')}</small>
+        <div className="service-photo-actions">
+         <label className="secondary">{imagePath?t('onboarding.servicePhotoChange'):t('onboarding.servicePhotoAdd')}<input type="file" hidden accept="image/jpeg,image/png,image/webp" disabled={busy||p.demo} onChange={e=>{const f=e.target.files?.[0];e.target.value='';void pickImage(f);}}/></label>
+         {imagePath&&<button type="button" className="text-button" onClick={()=>setImagePath(null)}>{t('onboarding.remove')}</button>}
+        </div>
+       </div>
+      </div>
      </section>
 
      <section className="service-editor-section">

@@ -6072,3 +6072,26 @@ body:has(.workspace),
 .capacity-warning{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:14px 16px;border-radius:14px;border:1px solid #e0a100;background:color-mix(in srgb,#e0a100 12%,transparent)}
 .capacity-warning.is-full{border-color:#c62828;background:color-mix(in srgb,#c62828 10%,transparent)}
 .capacity-warning p{margin:4px 0 0}
+/* Foto do servico */
+.ob-preview.has-photo .ob-preview-logo{width:64px;height:64px;border-radius:12px}
+.ob-preview.has-photo .ob-preview-logo img{object-fit:cover;padding:0}
+.ob-service-photo{display:flex;gap:12px;align-items:center}
+.ob-service-photo>img,.ob-service-photo>span{width:64px;height:64px;flex:none;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:color-mix(in srgb,var(--ob-text) 8%,transparent);color:var(--ob-muted)}
+.ob-service-photo>div{display:grid;gap:4px;min-width:0}
+.ob-service-photo small{color:var(--ob-muted)}
+.ob-service-photo-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ob-service-photo-pick{position:relative;cursor:pointer;font-weight:600;text-decoration:underline}
+.ob-service-photo-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ob-service-photo-remove{background:none;border:0;color:var(--ob-muted);text-decoration:underline;padding:0;cursor:pointer}
+.service-card-clean.has-photo{grid-template-columns:auto minmax(0,1fr) auto}
+.service-card-photo{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none}
+.service-photo-field{display:flex;gap:12px;align-items:center;margin-top:12px}
+.service-photo-field>img,.service-photo-empty{width:72px;height:72px;flex:none;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:color-mix(in srgb,currentColor 7%,transparent)}
+.service-photo-field>div{display:grid;gap:4px;min-width:0}
+.service-photo-field small{opacity:.75}
+.service-photo-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.service-photo-actions label{cursor:pointer}
+.booking-service-photo{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.booking-option-photo{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+@media(max-width:560px){.service-card-photo{width:56px;height:56px}}
+@media(max-width:380px){.service-card-clean.has-photo{grid-template-columns:auto minmax(0,1fr) 86px}.service-card-photo{width:48px;height:48px}}

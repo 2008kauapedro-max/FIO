@@ -3,10 +3,11 @@ import { useEffect,useMemo,useRef,useState,type ChangeEvent } from 'react';
 import { Check,ChevronLeft,ChevronRight,Copy,ExternalLink,ImagePlus,Plus,Share2,Trash2 } from 'lucide-react';
 import { api,supabase } from '../lib/api';
 import { optimizeImage } from '../lib/images';
+import { serviceImageUrl,uploadServiceImage } from '../lib/service-image';
 import { QRCodeSVG } from 'qrcode.react';
 import { downloadQrCode,type QrFormat } from '../lib/qr-export';
 
-type Service={id?:string;_key:string;name:string;description?:string|null;duration_minutes:number;price_cents:number;active:boolean;_durationInput?:string;_priceInput?:string};
+type Service={id?:string;_key:string;name:string;description?:string|null;duration_minutes:number;price_cents:number;active:boolean;image_path?:string|null;_durationInput?:string;_priceInput?:string};
 type DaySchedule={weekday:number;enabled:boolean;opensAt:string;closesAt:string};
 type Snapshot={
  progress:{current_step:number;completed_steps:number[];draft:Record<string,unknown>}|null;
@@ -243,7 +244,7 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
    const next:Service[]=[];
    for(const s of services){
     if(!validService(s)||(!s.id&&!s.active))continue;
-    const r=await api<Omit<Service,'_key'>>('/onboarding/services',shopId,{id:s.id,name:s.name.trim(),description:s.description?.trim()??'',durationMinutes:s.duration_minutes,priceCents:s.price_cents,active:s.active});
+    const r=await api<Omit<Service,'_key'>>('/onboarding/services',shopId,{id:s.id,name:s.name.trim(),description:s.description?.trim()??'',durationMinutes:s.duration_minutes,priceCents:s.price_cents,active:s.active,...(s.image_path!==undefined?{imagePath:s.image_path??null}:{})});
     next.push({...r,_key:s._key});
    }
    setServices(next);return true;
@@ -270,6 +271,15 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
   if(!shopId||step<2||step>4)return;
   setBusy(true);setError('');
   try{const skipped=Array.from(new Set([...(Array.isArray(draft.skippedSteps)?draft.skippedSteps as number[]:[]),step]));await saveSetup(shopId,step+1,false,{skippedSteps:skipped});setNotice(t('onboarding.skipped'));}catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ }
+
+ async function uploadService(e:ChangeEvent<HTMLInputElement>,key:string){
+  const file=e.target.files?.[0];e.target.value='';if(!file||!shopId)return;
+  setBusy(true);setError('');
+  try{
+   const path=await uploadServiceImage(shopId,file);
+   setServices(xs=>xs.map(x=>x._key===key?{...x,image_path:path}:x));
+  }catch(err){setError((err as Error).message||t('onboarding.imageFailed'));}finally{setBusy(false);}
  }
 
  async function upload(e:ChangeEvent<HTMLInputElement>,kind:'logo'|'cover'|'background'){
@@ -393,6 +403,7 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
      <label>{t('onboarding.serviceName')}<input value={s.name} placeholder={t('onboarding.serviceNamePlaceholder')} onChange={e=>setServices(xs=>xs.map(x=>x._key===s._key?{...x,name:e.target.value}:x))}/></label>
      <label>{t('onboarding.description')} <small>{t('onboarding.optional')}</small><textarea value={s.description??''} maxLength={500} rows={2} placeholder={t('onboarding.serviceDescPlaceholder')} onChange={e=>setServices(xs=>xs.map(x=>x._key===s._key?{...x,description:e.target.value}:x))}/></label>
      <div className="ob-service-fields"><label>{t('onboarding.duration')} <span className="ob-input-suffix"><input inputMode="numeric" min="10" max="240" step="5" value={serviceDuration(s)} onFocus={e=>e.currentTarget.select()} onChange={e=>updateDuration(s._key,e.target.value.replace(/\D/g,'').slice(0,3))} onBlur={()=>setServices(xs=>xs.map(x=>x._key===s._key?{...x,_durationInput:undefined}:x))}/><small>min</small></span></label><label>{t('onboarding.price')} <span className="ob-input-prefix"><small>R$</small><input inputMode="decimal" value={servicePrice(s)} onFocus={e=>e.currentTarget.select()} onChange={e=>updatePrice(s._key,e.target.value.replace(/[^0-9,.]/g,'').replace(/([,.].*)[,.]/g,'$1').slice(0,9))} onBlur={()=>setServices(xs=>xs.map(x=>x._key===s._key?{...x,_priceInput:undefined}:x))}/></span></label></div>
+     <div className="ob-service-photo">{s.image_path?<img src={serviceImageUrl(s.image_path)} alt=""/>:<span><ImagePlus size={18}/></span>}<div><strong>{t('onboarding.servicePhoto')} <small>{t('onboarding.optional')}</small></strong><small>{t('onboarding.servicePhotoHint')}</small><div className="ob-service-photo-actions"><label className="ob-service-photo-pick">{s.image_path?t('onboarding.servicePhotoChange'):t('onboarding.servicePhotoAdd')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void uploadService(e,s._key)}/></label>{s.image_path&&<button type="button" className="ob-service-photo-remove" onClick={()=>setServices(xs=>xs.map(x=>x._key===s._key?{...x,image_path:null}:x))}>{t('onboarding.remove')}</button>}</div></div></div>
      {!s.id&&services.length>1&&<button type="button" className="ob-remove-service" onClick={()=>setServices(xs=>xs.filter(x=>x._key!==s._key))}><Trash2 size={15}/>{t('onboarding.remove')}</button>}
     </article>)}</div>
     <button type="button" className="ob-add" onClick={()=>setServices(xs=>[...xs,{_key:newKey(),name:'',description:'',duration_minutes:30,price_cents:0,active:true}])}><Plus size={16}/>{t('onboarding.addService')}</button>
@@ -411,7 +422,7 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
     {paletteKey==='custom'&&<label>{t('onboarding.primaryColor')}<input type="color" value={customAccent} onChange={e=>setCustomAccent(e.target.value)}/></label>}
     <div className="ob-theme"><button type="button" className={themeMode==='dark'?'selected':''} onClick={()=>setThemeMode('dark')}>{t('onboarding.dark')}</button><button type="button" className={themeMode==='light'?'selected':''} onClick={()=>setThemeMode('light')}>{t('onboarding.light')}</button></div>
     <div className="ob-upload-grid"><label><span><ImagePlus size={17}/>{t('onboarding.logo')} <small>{t('onboarding.required')}</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void upload(e,'logo')}/>{logoPath?<small>{t('onboarding.uploadedApp')}</small>:<small>{operationMode==='SOLO'?t('onboarding.chooseProLogo'):t('onboarding.chooseShopLogo')}</small>}</label><label><span><ImagePlus size={17}/>{t('onboarding.cover')} <small>{t('onboarding.optional')}</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void upload(e,'cover')}/>{coverPath&&<small>{t('onboarding.uploaded')}</small>}</label><label><span><ImagePlus size={17}/>{t('onboarding.background')} <small>{t('onboarding.optional')}</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void upload(e,'background')}/>{backgroundPath&&<small>{t('onboarding.uploaded')}</small>}</label></div>
-    <div className="ob-preview"><div className="ob-preview-logo">{logoPreview?<img src={logoPreview} alt={t('onboarding.logoPreview')}/>:<span>LOGO</span>}</div><div><small>{t('onboarding.clientPreview')}</small><strong>{name||(operationMode==='SOLO'?t('onboarding.yourProfile'):t('onboarding.yourShop'))}</strong><span>{services.find(s=>s.active)?.name||t('onboarding.serviceCut')} · {formatCurrency((services.find(s=>s.active)?.price_cents??3500)/100)}</span></div><button type="button" style={{background:'var(--ob-accent)'}}>{t('onboarding.book')}</button></div>
+    {(()=>{const sample=services.find(s=>s.active&&s.image_path)??services.find(s=>s.active);const photo=serviceImageUrl(sample?.image_path);return <div className={'ob-preview'+(photo?' has-photo':'')}><div className="ob-preview-logo">{photo?<img src={photo} alt={sample?.name??''}/>:logoPreview?<img src={logoPreview} alt={t('onboarding.logoPreview')}/>:<span>LOGO</span>}</div><div><small>{t('onboarding.clientPreview')}</small><strong>{sample?.name||t('onboarding.serviceCut')}</strong><span>{name||(operationMode==='SOLO'?t('onboarding.yourProfile'):t('onboarding.yourShop'))} · {formatCurrency((sample?.price_cents??3500)/100)}</span></div><button type="button" style={{background:'var(--ob-accent)'}}>{t('onboarding.book')}</button></div>;})()}
    </>}
 
    {step===5&&<>
