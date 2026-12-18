@@ -342,6 +342,12 @@ export function createApp(authenticator: Authenticator=authenticate) {
   const theme=shop.data.custom_accent||shop.data.accent_color||'#000000';
   res.type('application/manifest+json').set('Cache-Control','public, max-age=0, s-maxage=60').send(JSON.stringify({id:`/client-app/${slug}`,name,short_name:name.slice(0,24),description:`Agendamentos e cuidados de ${name}.`,start_url:`/login?shop=${encodeURIComponent(slug)}&audience=client`,scope:'/',display:'standalone',background_color:'#000000',theme_color:theme,orientation:'portrait-primary',icons:[{src:icon,sizes:'any',purpose:'any'},{src:icon,sizes:'any',purpose:'maskable'}]}));
  });
+ // Alarme de erros da tela: vira alerta no painel da plataforma. Nunca falha para quem enviou.
+ app.post('/api/public/client-error',rateLimit('client-error',{windowMs:60_000,max:10}),async(req,res)=>{
+  const v=z.object({message:z.string().max(1000),where:z.string().max(300).default(''),role:z.string().max(20).default('')}).safeParse(req.body);
+  if(v.success){try{await serviceDb().rpc('fio_report_client_error',{p_message:v.data.message,p_where:v.data.where,p_role:v.data.role});}catch{/* sem alarme, segue */}}
+  res.status(204).end();
+ });
  app.use('/api',async(req,res,next)=>{res.locals.auth=await authenticator(req);res.set('Cache-Control','private, no-store');next();});
  app.use('/api',rateLimitByUser('authenticated-api',60_000,180));
  app.get('/api/memberships',async(_req,res)=>{

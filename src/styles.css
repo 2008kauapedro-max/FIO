@@ -6184,3 +6184,9 @@ body:has(.workspace),
 @media (min-width:900px){.notify-gate-banner{left:auto;right:24px;bottom:24px;max-width:420px}}
 .delete-account-list{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.4}
 .notify-gate-card .danger,.notify-gate-card .secondary{width:100%;min-height:46px}
+.app-crash{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#000;color:#fff}
+.app-crash-card{max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.app-crash-card h1{margin:0;font-size:1.35rem}
+.app-crash-card p{margin:0;opacity:.75;line-height:1.45}
+.app-crash-card .primary{width:100%;min-height:48px}
+.app-crash-card a{color:#fff;opacity:.7}

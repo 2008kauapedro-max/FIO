@@ -1,3 +1,4 @@
+import {companyLine} from './company';
 export type LegalSection={
  title:string;
  paragraphs?:string[];
@@ -24,7 +25,7 @@ export const PRIVACY_POLICY:LegalDocument={
   {
    title:'1. Identificação e papéis de tratamento',
    paragraphs:[
-    'FIO é a marca utilizada para disponibilização da plataforma. Nas operações em que o próprio FIO decide a finalidade e os meios essenciais do tratamento, o responsável pela operação é Pedro Kauã. O canal de privacidade é usefiooficial@gmail.com.',
+    `FIO é a marca utilizada para disponibilização da plataforma. Nas operações em que o próprio FIO decide a finalidade e os meios essenciais do tratamento, o responsável pela operação é ${companyLine()}. O canal de privacidade é usefiooficial@gmail.com.`,
     'Para dados de conta, autenticação, segurança da plataforma, contratação dos planos FIO, suporte e administração do próprio serviço, o FIO atua como controlador.',
     'Quando uma barbearia cadastra ou utiliza dados de seus próprios clientes, profissionais e atendimentos para administrar a própria operação, a barbearia normalmente define a finalidade comercial desse tratamento e o FIO presta o serviço tecnológico como operador, sem utilizar esses dados para criar uma finalidade comercial independente.'
    ]

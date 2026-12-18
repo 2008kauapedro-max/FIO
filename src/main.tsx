@@ -6,9 +6,12 @@ import { OfflineBar } from './components/OfflineBar';
 import { I18nProvider } from './i18n';
 import './styles.css';
 import { isAndroidApp } from './lib/push';
+import { installErrorReporting } from './lib/error-report';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Marca cedo se abriu pelo app da Play Store (antes de qualquer redirecionamento).
 isAndroidApp();
+installErrorReporting();
 
 if(import.meta.env.PROD&&'serviceWorker' in navigator){
  const hadController=Boolean(navigator.serviceWorker.controller);
@@ -23,5 +26,5 @@ if(import.meta.env.PROD&&'serviceWorker' in navigator){
  });
 }
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode><I18nProvider><BrowserRouter><App/><OfflineBar/></BrowserRouter></I18nProvider></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><I18nProvider><BrowserRouter><ErrorBoundary><App/><OfflineBar/></ErrorBoundary></BrowserRouter></I18nProvider></React.StrictMode>);
 
