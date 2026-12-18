@@ -6139,3 +6139,4 @@ body:has(.workspace),
 .fio-loading-screen.fio-loading-calm.is-first .fio-loading-brand-logo{animation:fio-calm-in .35s ease-out both!important}
 @keyframes fio-calm-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.fio-loading-screen.fio-loading-calm.is-first .fio-loading-brand-logo{animation:none!important}}
+.auth-google-hint{margin:8px 2px 0;font-size:.78rem;line-height:1.4;opacity:.7;text-align:center}

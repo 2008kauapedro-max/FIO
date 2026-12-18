@@ -460,6 +460,7 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
      </svg>
      {t('auth.continueWithGoogle')}
     </button>
+    <p className="auth-google-hint">{t('auth.googleHint')}</p>
    </>}
 
 
