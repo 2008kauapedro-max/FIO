@@ -2,13 +2,17 @@
   "id": "/fio",
   "name": "FIO",
   "short_name": "FIO",
-  "description": "Agenda, gestão e inteligência para barbearias.",
+  "description": "Agenda, gestão e lembretes para barbearias, salões e profissionais de beleza.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "/login",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
   "orientation": "portrait-primary",
+  "categories": ["business", "productivity", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -21,6 +25,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -23,6 +23,8 @@ import { GuidedTour } from './components/GuidedTour';
 import { FioPlans } from './pages/FioPlans';
 import { PlatformPixDiagnostic } from './pages/PlatformPixDiagnostic';
 import { LegalPage } from './pages/Legal';
+import { NotificationGate } from './components/NotificationGate';
+import { isAndroidApp } from './lib/push';
 import { Modal } from './components/ui';
 import { WhatsAppIcon } from './components/WhatsAppIcon';
 const PlatformApp=lazy(()=>import('./pages/Platform').then(m=>({default:m.PlatformApp})));
@@ -406,6 +408,7 @@ export default function App(){
  if(location.pathname==='/pix-automatico')return <LegalPage kind="pix-automatico"/>;
  if(location.pathname==='/cartao-e-parcelamento')return <LegalPage kind="cartao"/>;
  if(location.pathname==='/direitos-do-cliente')return <LegalPage kind="rights"/>;
+ if(location.pathname==='/excluir-conta')return <LegalPage kind="delete-account"/>;
  if(location.pathname==='/acesso/plataforma')return <Suspense fallback={<AppLoading/>}><PlatformLogin session={session} ready={authReady}/></Suspense>;
  if(location.pathname==='/platform/pix-diagnostico')return <PlatformPixDiagnostic session={session} ready={authReady}/>;
  if(isPlatform)return <Suspense fallback={<AppLoading/>}><PlatformApp session={session} ready={authReady}/></Suspense>;
@@ -505,7 +508,7 @@ export default function App(){
  if(!data)return <AppLoading/>;
  if(location.pathname==='/')return <Navigate replace to={roleHome(data.membership.role)+location.search}/>;
 
- const role=data.membership.role,base=roleHome(role),page=location.pathname.slice(base.length),solo=data.shop.operation_mode==='SOLO',planLabel=planBadgeLabel(data.plan,data.fioSubscription),items=navItems.filter(n=>n.roles.includes(role)&&(!n.feature||planAllows(data.plan,n.feature))&&!(solo&&n.path==='/equipe'));
+ const role=data.membership.role,base=roleHome(role),page=location.pathname.slice(base.length),solo=data.shop.operation_mode==='SOLO',planLabel=planBadgeLabel(data.plan,data.fioSubscription),items=navItems.filter(n=>n.roles.includes(role)&&(!n.feature||planAllows(data.plan,n.feature))&&!(solo&&n.path==='/equipe')&&!(n.path==='/plano-fio'&&isAndroidApp()));
  if(role==='CLIENT'&&page==='')return <Navigate replace to={`${base}/agenda${location.search}`}/>;
  if(!location.pathname.startsWith(base+'/')&&location.pathname!==base)return <Navigate replace to={base}/>;
  if(page!==''&&page!=='/configuracoes'&&!items.some(n=>n.path===page))return <Navigate replace to={base}/>;
@@ -526,7 +529,7 @@ export default function App(){
    case '/profissionais':content=<Team {...props}/>;break;
   case '/servicos':content=<Services {...props}/>;break;
   case '/assinaturas':content=<Subscriptions {...props}/>;break;
-  case '/plano-fio':content=<FioPlans {...props}/>;break;
+  case '/plano-fio':content=isAndroidApp()?<AndroidPlanNotice plan={data.plan}/>:<FioPlans {...props}/>;break;
   case '/configuracoes':content=<SettingsPage {...props}/>;break;
   case '/suporte':content=<FioSupport {...props}/>;break;
   case '/feed':content=<Feed {...props}/>;break;
@@ -648,6 +651,7 @@ export default function App(){
     <button className={menu||!['','/agenda','/assistente','/servicos','/profissionais'].includes(page)?'active':''} aria-label={t('app.moreOptions')} aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreHorizontal size={21}/><span>{t("nav.more")}</span></button>
    </nav>
   </div>
+  {!demo&&<NotificationGate {...props}/>}
   <GuidedTour key={`${shopId}:${data.membership.user_id}:${role}`} userId={data.membership.user_id} shopId={shopId} role={role} base={base} openMenu={setMenu}/>
   {toast&&
    <aside
@@ -706,4 +710,14 @@ export default function App(){
    </aside>
   }
  </div>;
+}
+
+// No app da Play Store nao mostramos compra/assinatura do FIO (regra de pagamentos do Google).
+function AndroidPlanNotice({plan}:{plan:string}){
+ const {t}=useI18n();
+ return <section className="settings-card android-plan-notice">
+  <h1>{t('androidPlan.title')}</h1>
+  <p><strong>{t('androidPlan.current',{plan})}</strong></p>
+  <p className="muted">{t('androidPlan.text')}</p>
+ </section>;
 }

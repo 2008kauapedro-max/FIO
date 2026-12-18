@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ChevronLeft,FileText,ShieldCheck } from 'lucide-react';
-import { PRIVACY_POLICY,TERMS_OF_USE,type LegalDocument } from '../../shared/legal';
+import { ACCOUNT_DELETION,PRIVACY_POLICY,TERMS_OF_USE,type LegalDocument } from '../../shared/legal';
 import {
  REFUND_POLICY,PAYMENT_CONDITIONS,PIX_AUTOMATICO_GUIDE,CARD_GUIDE,CUSTOMER_RIGHTS
 } from '../../shared/payment-legal';
 import './legal-payments.css';
 
-export type LegalKind='privacy'|'terms'|'refunds'|'payments'|'pix-automatico'|'cartao'|'rights';
+export type LegalKind='privacy'|'terms'|'delete-account'|'refunds'|'payments'|'pix-automatico'|'cartao'|'rights';
 
 const DOCUMENTS:Record<LegalKind,{doc:LegalDocument;path:string;label:string}>={
  terms:{doc:TERMS_OF_USE,path:'/termos',label:'Termos de Uso'},
@@ -15,7 +15,8 @@ const DOCUMENTS:Record<LegalKind,{doc:LegalDocument;path:string;label:string}>={
  payments:{doc:PAYMENT_CONDITIONS,path:'/condicoes-de-pagamento',label:'Condições de pagamento'},
  'pix-automatico':{doc:PIX_AUTOMATICO_GUIDE,path:'/pix-automatico',label:'Pix Automático'},
  cartao:{doc:CARD_GUIDE,path:'/cartao-e-parcelamento',label:'Cartão e parcelamento'},
- rights:{doc:CUSTOMER_RIGHTS,path:'/direitos-do-cliente',label:'Seus direitos'}
+ rights:{doc:CUSTOMER_RIGHTS,path:'/direitos-do-cliente',label:'Seus direitos'},
+ 'delete-account':{doc:ACCOUNT_DELETION,path:'/excluir-conta',label:'Excluir conta'}
 };
 
 function LegalDocumentView({kind}:{kind:LegalKind}){

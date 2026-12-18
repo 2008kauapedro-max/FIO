@@ -69,7 +69,7 @@ export const PRIVACY_POLICY:LegalDocument={
     'Quando o tratamento terminar ou um pedido válido de exclusão for concluído, os dados serão eliminados ou anonimizados dentro dos limites técnicos, salvo quando sua conservação for permitida ou exigida pela legislação aplicável.'
    ],
    paragraphs:[
-    'A exclusão permanente não é tratada como um simples botão sem verificação. O titular pode solicitar o procedimento por usefiooficial@gmail.com. O FIO poderá confirmar a identidade e o vínculo com a conta antes de executar uma exclusão irreversível.'
+    'Você pode excluir sua conta pelo próprio app, em Configurações > Excluir conta. Para cliente e profissional, os dados pessoais são apagados ou anonimizados na hora e o acesso é encerrado. Para dono de barbearia, o pedido é concluído em até 15 dias, junto com o encerramento da assinatura. Também é possível pedir por usefiooficial@gmail.com. Veja o passo a passo em /excluir-conta.'
    ]
   },
   {
@@ -190,6 +190,52 @@ export const TERMS_OF_USE:LegalDocument={
    title:'9. Lei aplicável',
    paragraphs:[
     'Estes Termos são interpretados conforme a legislação brasileira. Direitos obrigatórios do consumidor e demais normas aplicáveis permanecem preservados.'
+   ]
+  }
+ ]
+};
+
+export const ACCOUNT_DELETION:LegalDocument={
+ title:'Como excluir sua conta do FIO',
+ updated:'18 de dezembro de 2026',
+ contactEmail:'usefiooficial@gmail.com',
+ intro:[
+  'Esta página explica como excluir sua conta do FIO (clientes, profissionais e donos de barbearia) e o que acontece com seus dados.'
+ ],
+ sections:[
+  {
+   title:'1. Pelo aplicativo (mais rápido)',
+   bullets:[
+    'Entre no FIO com sua conta.',
+    'Abra Configurações e toque em "Excluir conta".',
+    'Digite EXCLUIR para confirmar.'
+   ]
+  },
+  {
+   title:'2. Sem acesso ao aplicativo',
+   paragraphs:[
+    'Envie um e-mail para usefiooficial@gmail.com a partir do e-mail cadastrado, com o assunto "Excluir minha conta" e o nome da barbearia. Respondemos e concluímos em até 15 dias.'
+   ]
+  },
+  {
+   title:'3. O que é apagado',
+   bullets:[
+    'Nome, telefone, e-mail, foto de perfil, publicações no feed, avisos e aparelhos cadastrados para notificações.',
+    'Seus horários futuros são cancelados e a vaga volta para a agenda.',
+    'O login é encerrado e não pode mais ser usado.'
+   ]
+  },
+  {
+   title:'4. O que pode ser mantido',
+   bullets:[
+    'O histórico de atendimentos da barbearia fica sem seus dados pessoais (aparece como "Cliente removido"), para controle financeiro do estabelecimento.',
+    'Registros de cobrança e segurança exigidos por lei podem ser guardados pelo prazo legal, sem uso para outra finalidade.'
+   ]
+  },
+  {
+   title:'5. Donos de barbearia',
+   paragraphs:[
+    'Para o dono, a exclusão encerra a barbearia no FIO (clientes deixam de agendar) e cancela a assinatura. O pedido feito pelo app é concluído em até 15 dias.'
    ]
   }
  ]

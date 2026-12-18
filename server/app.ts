@@ -793,6 +793,11 @@ export function createApp(authenticator: Authenticator=authenticate) {
  app.delete('/api/push/devices',async(req,res)=>{
   const c=ctx(res),v=z.object({endpoint:z.string().max(2048)}).strict().parse(req.body);const r=await c.db.rpc('disable_appointment_push',{p_shop:c.shopId,p_endpoint:v.endpoint});dbError(r.error);res.json({ok:true});
  });
+ app.post('/api/account/delete',rateLimitByUser('account-delete',60_000,3),async(req,res)=>{
+  const c=ctx(res),v=z.object({confirm:z.literal('EXCLUIR'),reason:z.string().trim().max(500).default('')}).strict().parse(req.body);
+  const r=await c.db.rpc('fio_request_account_deletion',{p_shop:c.shopId,p_reason:v.reason});dbError(r.error);
+  res.json({result:r.data==='deleted'?'deleted':'requested'});
+ });
  app.post('/api/appointments/:id/confirm-presence',rateLimitByUser('appointment-confirm',60_000,20),async(req,res)=>{
   const c=ctx(res),id=z.uuid().parse(req.params.id);z.object({confirmed:z.literal(true)}).strict().parse(req.body);
   if(c.member.role!=='CLIENT')throw new ApiError(403,'FORBIDDEN','Somente o cliente confirma a própria presença.');
@@ -912,6 +917,7 @@ export function createApp(authenticator: Authenticator=authenticate) {
    'confirm-email',
    'privacidade',
    'termos',
+   'excluir-conta',
    'acesso',
    'b',
    'barbearia',

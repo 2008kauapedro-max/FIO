@@ -8,7 +8,7 @@ import type { WorkspaceProps } from './Workspace';
 import {useI18n} from '../i18n';
 
 const MAX_IMAGE_BYTES=15*1024*1024;
-const ALLOWED_TYPES=new Set(['image/jpeg','image/png','image/webp']);
+const ALLOWED_TYPES=new Set(['image/jpeg','image/png','image/webp','image/heic','image/heif']);
 
 type PublicReview={
  id:string;
@@ -312,6 +312,8 @@ export function Feed(p:WorkspaceProps){
       <div className="feed-image-wrap">
        {urls[post.id]?
         <img
+         loading="lazy"
+         decoding="async"
          src={urls[post.id]}
          alt={t('feed.imageAlt',{name:post.author_name})}
         />
@@ -555,7 +557,7 @@ function ProfessionalFeedProfile(p:{
         <article key={post.id} className="feed-profile-post">
          <div>
           {p.urls[post.id]?
-           <img src={p.urls[post.id]} alt=""/>
+           <img src={p.urls[post.id]} alt="" loading="lazy" decoding="async"/>
            :
            <div className="feed-image-loading fio-pattern-dark">
             <Camera size={24}/>
@@ -762,7 +764,7 @@ function PostComposer(p:WorkspaceProps&{onClose:()=>void}){
       optimized,
       {
        cacheControl:'31536000',
-       contentType:'image/webp',
+       contentType:optimized.type,
        upsert:false
       }
      );
@@ -804,7 +806,7 @@ function PostComposer(p:WorkspaceProps&{onClose:()=>void}){
     ref={input}
     hidden
     type="file"
-    accept="image/jpeg,image/png,image/webp"
+    accept="image/*"
     onChange={choose}
    />
 

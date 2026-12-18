@@ -5,6 +5,10 @@ import App from './App';
 import { OfflineBar } from './components/OfflineBar';
 import { I18nProvider } from './i18n';
 import './styles.css';
+import { isAndroidApp } from './lib/push';
+
+// Marca cedo se abriu pelo app da Play Store (antes de qualquer redirecionamento).
+isAndroidApp();
 
 if(import.meta.env.PROD&&'serviceWorker' in navigator){
  const hadController=Boolean(navigator.serviceWorker.controller);

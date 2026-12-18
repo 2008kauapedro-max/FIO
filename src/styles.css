@@ -6160,3 +6160,27 @@ body:has(.workspace),
 .booking-rules-blocked li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 14%,transparent)}
 .booking-rules-blocked li div{display:grid;gap:2px}
 .booking-rules-blocked small{opacity:.7}
+
+/* Tela "Ative os avisos" */
+.notify-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.notify-gate-card{position:relative;width:min(420px,100%);max-height:calc(100dvh - 40px);overflow:auto;border-radius:22px;padding:28px 22px 22px;background:var(--panel,#111);color:var(--text,#fff);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:12px;text-align:left}
+:root[data-theme='light'] .notify-gate-card{background:#fff;color:#111;border-color:#e2e2dc}
+.notify-gate-card h2{margin:0;font-size:1.3rem}
+.notify-gate-card p{margin:0;opacity:.8;line-height:1.45}
+.notify-gate-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#16a34a;color:#fff}
+.notify-gate-icon.is-off{background:#dc2626}
+.notify-gate-close{position:absolute;top:12px;right:12px}
+.notify-gate-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.notify-gate-list li{padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);font-weight:600}
+.notify-gate-list li::before{content:'✓ ';color:#16a34a}
+.notify-gate-how{margin-top:4px}
+.notify-gate-steps{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.4}
+.notify-gate-card .primary{width:100%;justify-content:center;display:inline-flex;align-items:center;gap:8px;min-height:48px}
+.notify-gate-later{width:100%;min-height:44px}
+.notify-gate-note{opacity:.65;text-align:center}
+.notify-gate-banner{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#dc2626;color:#fff;font-size:.88rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.notify-gate-banner span{flex:1}
+.notify-gate-banner button{border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#dc2626;font-weight:800}
+@media (min-width:900px){.notify-gate-banner{left:auto;right:24px;bottom:24px;max-width:420px}}
+.delete-account-list{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.4}
+.notify-gate-card .danger,.notify-gate-card .secondary{width:100%;min-height:46px}

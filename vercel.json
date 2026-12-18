@@ -73,6 +73,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/excluir-conta",
+      "destination": "/index.html"
+    },
+    {
       "source": "/:slug([a-z0-9-]{3,60})",
       "destination": "/api/handler?route=public/share/:slug"
     }

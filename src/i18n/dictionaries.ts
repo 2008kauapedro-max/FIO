@@ -1916,3 +1916,115 @@ Object.assign(en,{
  "rules.forgiveConfirm":"Let {{name}} book again? Previous no-shows will no longer count.",
  "rules.forgiven":"{{name}} can book again."
 });
+
+// Tela "Ative os avisos" (obrigatoria para equipe, insistente para cliente).
+Object.assign(ptBR,{
+ "notifyGate.title":"Ative os avisos do FIO",
+ "notifyGate.blockedTitle":"Os avisos estão bloqueados",
+ "notifyGate.installTitle":"Instale o app para receber avisos",
+ "notifyGate.staffWhy":"Para trabalhar com a agenda, você precisa saber na hora quando um cliente marca, confirma ou cancela.",
+ "notifyGate.clientWhy":"É assim que você recebe o lembrete do seu horário e os avisos da barbearia, mesmo com o app fechado.",
+ "notifyGate.staff1":"Novo agendamento na hora",
+ "notifyGate.staff2":"Cliente confirmou ou cancelou",
+ "notifyGate.staff3":"Lembrete antes de cada atendimento",
+ "notifyGate.client1":"Lembrete antes do seu horário",
+ "notifyGate.client2":"Confirmação e mudanças da barbearia",
+ "notifyGate.client3":"Aviso quando estiver na hora do corte",
+ "notifyGate.activate":"Ativar avisos",
+ "notifyGate.activateShort":"Ativar",
+ "notifyGate.activating":"Ativando…",
+ "notifyGate.later":"Agora não",
+ "notifyGate.close":"Fechar",
+ "notifyGate.done":"Avisos ativados neste aparelho.",
+ "notifyGate.failed":"Não foi possível ativar agora. Tente de novo.",
+ "notifyGate.howTo":"Como ativar:",
+ "notifyGate.recheck":"Já ativei",
+ "notifyGate.seeHow":"Ver como",
+ "notifyGate.banner":"Avisos desligados: você pode perder seu horário.",
+ "notifyGate.staffRequired":"Os avisos são obrigatórios para a equipe usar a agenda.",
+ "notifyGate.steps.androidApp":"Segure o dedo no ícone do FIO na tela inicial|Toque em \"Informações do app\" (ⓘ)|Toque em \"Notificações\" e ative|Volte aqui e toque em \"Já ativei\"",
+ "notifyGate.steps.androidBrowser":"Toque no cadeado (ou nos ajustes) ao lado do endereço do site|Toque em \"Permissões\" e depois em \"Notificações\"|Escolha \"Permitir\"|Volte aqui e toque em \"Já ativei\"",
+ "notifyGate.steps.iphone":"Abra os Ajustes do iPhone|Toque em \"Notificações\"|Encontre o app da barbearia e ative \"Permitir Notificações\"|Volte aqui e toque em \"Já ativei\"",
+ "notifyGate.steps.iphoneInstall":"No Safari, toque em Compartilhar (quadrado com a seta)|Toque em \"Adicionar à Tela de Início\"|Abra o app pelo ícone novo e toque em \"Ativar avisos\"",
+ "notifyGate.steps.desktop":"Clique no cadeado ao lado do endereço do site|Em \"Notificações\", escolha \"Permitir\"|Volte aqui e clique em \"Já ativei\""
+});
+Object.assign(en,{
+ "notifyGate.title":"Turn on FIO notifications",
+ "notifyGate.blockedTitle":"Notifications are blocked",
+ "notifyGate.installTitle":"Install the app to get notifications",
+ "notifyGate.staffWhy":"To work with the schedule you need to know right away when a client books, confirms or cancels.",
+ "notifyGate.clientWhy":"This is how you get your appointment reminder and shop updates, even with the app closed.",
+ "notifyGate.staff1":"New bookings instantly",
+ "notifyGate.staff2":"Client confirmed or cancelled",
+ "notifyGate.staff3":"Reminder before each appointment",
+ "notifyGate.client1":"Reminder before your appointment",
+ "notifyGate.client2":"Confirmations and changes from the shop",
+ "notifyGate.client3":"A heads-up when it's time for your next cut",
+ "notifyGate.activate":"Turn on notifications",
+ "notifyGate.activateShort":"Turn on",
+ "notifyGate.activating":"Turning on…",
+ "notifyGate.later":"Not now",
+ "notifyGate.close":"Close",
+ "notifyGate.done":"Notifications are on for this device.",
+ "notifyGate.failed":"Couldn't turn them on right now. Try again.",
+ "notifyGate.howTo":"How to turn them on:",
+ "notifyGate.recheck":"I've turned them on",
+ "notifyGate.seeHow":"See how",
+ "notifyGate.banner":"Notifications off: you might miss your appointment.",
+ "notifyGate.staffRequired":"Notifications are required for the team to use the schedule.",
+ "notifyGate.steps.androidApp":"Press and hold the FIO icon on your home screen|Tap \"App info\" (ⓘ)|Tap \"Notifications\" and turn them on|Come back and tap \"I've turned them on\"",
+ "notifyGate.steps.androidBrowser":"Tap the lock (or settings) icon next to the site address|Tap \"Permissions\", then \"Notifications\"|Choose \"Allow\"|Come back and tap \"I've turned them on\"",
+ "notifyGate.steps.iphone":"Open iPhone Settings|Tap \"Notifications\"|Find the shop's app and turn on \"Allow Notifications\"|Come back and tap \"I've turned them on\"",
+ "notifyGate.steps.iphoneInstall":"In Safari, tap Share (square with an arrow)|Tap \"Add to Home Screen\"|Open the app from the new icon and tap \"Turn on notifications\"",
+ "notifyGate.steps.desktop":"Click the lock next to the site address|Under \"Notifications\", choose \"Allow\"|Come back and click \"I've turned them on\""
+});
+
+// Excluir conta
+Object.assign(ptBR,{
+ "deleteAccount.text":"Apaga seus dados pessoais (nome, telefone, e-mail, foto e avisos) e encerra seu acesso. Horários futuros são cancelados.",
+ "deleteAccount.ownerText":"Para dono, a exclusão encerra a barbearia e a assinatura do FIO. Você faz o pedido aqui e o FIO conclui em até 15 dias.",
+ "deleteAccount.confirmTitle":"Excluir sua conta?",
+ "deleteAccount.what":"Seu nome, telefone, e-mail e foto são apagados|Seus horários futuros são cancelados|Você não consegue mais entrar com essa conta|Isso não tem volta",
+ "deleteAccount.ownerWhat":"A barbearia deixa de receber agendamentos|A assinatura do FIO é cancelada|Seu acesso e seus dados pessoais são apagados em até 15 dias|Isso não tem volta",
+ "deleteAccount.reason":"Quer contar o motivo? (opcional)",
+ "deleteAccount.typeToConfirm":"Para confirmar, digite EXCLUIR",
+ "deleteAccount.action":"Excluir minha conta",
+ "deleteAccount.requestAction":"Pedir exclusão",
+ "deleteAccount.deleting":"Excluindo…",
+ "deleteAccount.cancel":"Cancelar",
+ "deleteAccount.deleted":"Sua conta foi excluída.",
+ "deleteAccount.requestedTitle":"Pedido recebido",
+ "deleteAccount.requestedText":"O FIO vai encerrar a barbearia, cancelar a assinatura e excluir sua conta em até 15 dias. Se mudar de ideia, fale com o suporte antes disso.",
+ "deleteAccount.ok":"Entendi",
+ "deleteAccount.demo":"Na demonstração nenhuma conta é excluída."
+});
+Object.assign(en,{
+ "deleteAccount.text":"Deletes your personal data (name, phone, email, photo and notifications) and ends your access. Future appointments are cancelled.",
+ "deleteAccount.ownerText":"For owners, deletion closes the shop and the FIO subscription. You request it here and FIO completes it within 15 days.",
+ "deleteAccount.confirmTitle":"Delete your account?",
+ "deleteAccount.what":"Your name, phone, email and photo are deleted|Your future appointments are cancelled|You can no longer sign in with this account|This cannot be undone",
+ "deleteAccount.ownerWhat":"The shop stops receiving bookings|The FIO subscription is cancelled|Your access and personal data are deleted within 15 days|This cannot be undone",
+ "deleteAccount.reason":"Want to tell us why? (optional)",
+ "deleteAccount.typeToConfirm":"To confirm, type EXCLUIR",
+ "deleteAccount.action":"Delete my account",
+ "deleteAccount.requestAction":"Request deletion",
+ "deleteAccount.deleting":"Deleting…",
+ "deleteAccount.cancel":"Cancel",
+ "deleteAccount.deleted":"Your account was deleted.",
+ "deleteAccount.requestedTitle":"Request received",
+ "deleteAccount.requestedText":"FIO will close the shop, cancel the subscription and delete your account within 15 days. If you change your mind, contact support before then.",
+ "deleteAccount.ok":"Got it",
+ "deleteAccount.demo":"No account is deleted in the demo."
+});
+
+// Plano no app Android (sem compra dentro do app)
+Object.assign(ptBR,{
+ "androidPlan.title":"Plano FIO",
+ "androidPlan.current":"Seu plano atual: {{plan}}",
+ "androidPlan.text":"A assinatura do FIO não é contratada nem paga pelo app Android. Seu plano continua valendo normalmente aqui."
+});
+Object.assign(en,{
+ "androidPlan.title":"FIO plan",
+ "androidPlan.current":"Your current plan: {{plan}}",
+ "androidPlan.text":"The FIO subscription is not purchased or paid in the Android app. Your plan keeps working normally here."
+});

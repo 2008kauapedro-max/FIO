@@ -309,7 +309,7 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
    const optimized=await optimizeImage(file,kind);
    const user=(await supabase.auth.getUser()).data.user;if(!user)throw Error(t('onboarding.signInAgain'));
    const path=`${shopId}/${user.id}/${kind}-${Date.now()}.webp`;
-   const r=await supabase.storage.from('branding-assets').upload(path,optimized,{upsert:false,contentType:'image/webp',cacheControl:'31536000'});if(r.error)throw r.error;
+   const r=await supabase.storage.from('branding-assets').upload(path,optimized,{upsert:false,contentType:optimized.type,cacheControl:'31536000'});if(r.error)throw r.error;
    kind==='logo'?setLogoPath(path):kind==='cover'?setCoverPath(path):setBackgroundPath(path);
   }catch(e){setError((e as Error).message||t('onboarding.imageFailed'));}finally{setBusy(false);}
  }

@@ -2,6 +2,7 @@ export class ApiError extends Error {
  constructor(public status: number, public code: string, message: string) { super(message); }
 }
 const errors: Record<string, [number, string]> = {
+ HAS_FUTURE_APPOINTMENTS:[409,'Você ainda tem horários marcados. Peça ao dono para remanejar antes de excluir a conta.'],
  CLIENT_ALREADY_BOOKED:[409,'Você já tem um atendimento nesse horário. Escolha outro.'],
  NO_ACTIVE_SUBSCRIPTION:[409,'O pacote não está disponível para esse horário. Revise sua escolha.'],
  PLAN_CAPACITY: [409, 'O limite deste plano foi atingido. Desative um item existente ou escolha um plano com mais capacidade.'],

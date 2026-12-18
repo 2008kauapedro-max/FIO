@@ -4,6 +4,8 @@ import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { LanguageSettings } from '../components/LanguageSettings';
 import {StaffSchedule} from '../components/StaffSchedule';
 import {PushSettings} from '../components/PushSettings';
+import {DeleteAccountCard} from '../components/DeleteAccount';
+import {isAndroidApp} from '../lib/push';
 import {BusinessHoursSettings} from '../components/BusinessHoursSettings';
 import {AgendaMonthCalendar} from '../components/AgendaMonthCalendar';
 import {BookingFlow as BookingModal} from '../components/BookingFlow';
@@ -127,7 +129,7 @@ function CustomerCapacityWarning(p:WorkspaceProps){
  return <aside className={'capacity-warning'+(info.full?' is-full':'')} role="alert">
   <div><strong>{info.full?t('capacity.fullTitle'):t('capacity.nearTitle')}</strong>
   <p>{info.full?t('capacity.fullDesc',{cap:info.cap}):t('capacity.nearDesc',{used:info.used,cap:info.cap})}</p></div>
-  <button type="button" className="primary" onClick={()=>navigate(`${p.base}/plano-fio`)}>{t('capacity.upgrade')}</button>
+  {!isAndroidApp()&&<button type="button" className="primary" onClick={()=>navigate(`${p.base}/plano-fio`)}>{t('capacity.upgrade')}</button>}
  </aside>;
 }
 function BookingRulesSettings(p:WorkspaceProps){
@@ -2098,7 +2100,7 @@ export function Settings(p:WorkspaceProps){
    const optimized=await optimizeImage(file,'avatar');
    const user=(await supabase.auth.getUser()).data.user;if(!user)throw Error(t('settings.reloginPhoto'));
    const path=`${p.data.shop.id}/${user.id}/avatar-${Date.now()}.webp`;
-   const up=await supabase.storage.from('profile-avatars').upload(path,optimized,{contentType:'image/webp',cacheControl:'31536000',upsert:false});if(up.error)throw up.error;
+   const up=await supabase.storage.from('profile-avatars').upload(path,optimized,{contentType:optimized.type,cacheControl:'31536000',upsert:false});if(up.error)throw up.error;
    const url=supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
    await api('/profile/avatar',p.data.shop.id,{avatarUrl:url,avatarPath:path},'PATCH');
    if(avatarPath&&avatarPath!==path)await supabase.storage.from('profile-avatars').remove([avatarPath]);
@@ -2113,7 +2115,7 @@ export function Settings(p:WorkspaceProps){
  }
  async function uploadBrand(file:File|undefined,kind:'logo'|'cover'|'background'){
   if(!file||!supabase)return;setBusy(true);
-  try{const optimized=await optimizeImage(file,kind);const user=(await supabase.auth.getUser()).data.user;if(!user)throw Error(t('settings.reloginImage'));const path=`${p.data.shop.id}/${user.id}/settings-${kind}-${Date.now()}.webp`;const up=await supabase.storage.from('branding-assets').upload(path,optimized,{contentType:'image/webp',cacheControl:'31536000',upsert:false});if(up.error)throw up.error;const url=supabase.storage.from('branding-assets').getPublicUrl(path).data.publicUrl;if(kind==='logo')setLogoUrl(url);if(kind==='cover')setCoverUrl(url);if(kind==='background')setBackgroundUrl(url);p.notify(t('settings.imageReady'));}catch{p.notify(t('settings.imageFailed'));}finally{setBusy(false);}
+  try{const optimized=await optimizeImage(file,kind);const user=(await supabase.auth.getUser()).data.user;if(!user)throw Error(t('settings.reloginImage'));const path=`${p.data.shop.id}/${user.id}/settings-${kind}-${Date.now()}.webp`;const up=await supabase.storage.from('branding-assets').upload(path,optimized,{contentType:optimized.type,cacheControl:'31536000',upsert:false});if(up.error)throw up.error;const url=supabase.storage.from('branding-assets').getPublicUrl(path).data.publicUrl;if(kind==='logo')setLogoUrl(url);if(kind==='cover')setCoverUrl(url);if(kind==='background')setBackgroundUrl(url);p.notify(t('settings.imageReady'));}catch{p.notify(t('settings.imageFailed'));}finally{setBusy(false);}
  }
  async function copy(value:string){
   try{await navigator.clipboard.writeText(value);p.notify(t('settings.linkCopied'));}
@@ -2249,7 +2251,7 @@ export function Settings(p:WorkspaceProps){
       <div className="section-title"><h2>{t('settings.subscription')}</h2><span className="muted">{planDisplay}</span></div>
       <div className="settings-plan-summary"><span className="settings-plan-icon"><Crown size={20}/></span><div><strong>{planDisplay}</strong><small>{p.data.fioSubscription.status==='trialing'&&p.data.fioSubscription.trial_ends_at?t('settings.currentTrialUntil',{date:formatDate(p.data.fioSubscription.trial_ends_at)}):p.data.fioSubscription.current_period_end?t('settings.currentPeriodUntil',{date:formatDate(p.data.fioSubscription.current_period_end)}):t('settings.currentShopPlan')}</small></div></div>
       <p className="muted">{t('settings.subscriptionDesc')}</p>
-      <button className="primary" onClick={()=>navigate(`${p.base}/plano-fio`)}><Crown size={16}/>{t('settings.viewPlans')}</button>
+      {!isAndroidApp()&&<button className="primary" onClick={()=>navigate(`${p.base}/plano-fio`)}><Crown size={16}/>{t('settings.viewPlans')}</button>}
      </section>
     </>}
 
@@ -2281,11 +2283,7 @@ export function Settings(p:WorkspaceProps){
       <p className="muted">{t('settings.sessionText')}</p>
       <button className="secondary" onClick={()=>void supabase?.auth.signOut()}><LogOut size={16}/>{t('settings.signOut')}</button>
      </section>
-     <section className="settings-card settings-danger-zone">
-      <div className="section-title"><h2>{t('settings.deleteAccount')}</h2><span className="muted">{t('settings.permanent')}</span></div>
-      <p className="muted">{t('settings.deleteText')}</p>
-      <button className="danger" type="button" onClick={()=>p.notify(t('settings.deleteNotice'))}>{t('settings.deleteAccount')}</button>
-     </section>
+     <DeleteAccountCard {...p}/>
     </>}
    </div>
   </div>

@@ -14,7 +14,7 @@
   var reserved = new Set([
     'owner','barber','client','login','reset-password','confirm-email','acesso','platform','api',
     'termos','privacidade','cancelamento-e-reembolso','condicoes-de-pagamento',
-    'pix-automatico','cartao-e-parcelamento','direitos-do-cliente','b','barbearia'
+    'pix-automatico','cartao-e-parcelamento','direitos-do-cliente','excluir-conta','b','barbearia'
   ]);
   var slugPattern = /^[a-z0-9-]{3,60}$/;
   var slug = '';
