@@ -6140,3 +6140,23 @@ body:has(.workspace),
 @keyframes fio-calm-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.fio-loading-screen.fio-loading-calm.is-first .fio-loading-brand-logo{animation:none!important}}
 .auth-google-hint{margin:8px 2px 0;font-size:.78rem;line-height:1.4;opacity:.7;text-align:center}
+/* Compromisso do cliente */
+.booking-commitment{margin-top:14px;padding:14px;border-radius:12px;border:1px solid color-mix(in srgb,#e0a100 55%,transparent);background:color-mix(in srgb,#e0a100 10%,transparent);display:grid;gap:8px}
+.booking-commitment ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.88rem}
+.booking-commitment .check-row{font-weight:600}
+.client-confirm-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:16px;border-radius:14px;border:1px solid color-mix(in srgb,#22c55e 55%,transparent);background:color-mix(in srgb,#22c55e 10%,transparent)}
+.client-confirm-banner>div:first-child{display:grid;gap:4px;min-width:0;flex:1 1 240px}
+.client-confirm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.client-noshow-warning{display:grid;gap:4px;margin:0 0 16px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,#c62828 55%,transparent);background:color-mix(in srgb,#c62828 9%,transparent)}
+.client-repeat-card{width:100%;display:grid;gap:4px;text-align:left;margin:0 0 16px;padding:16px;border-radius:14px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);color:inherit;cursor:pointer}
+.client-repeat-card strong{font-size:1.05rem}
+.client-rules-note{margin:14px 0 0;font-size:.8rem;opacity:.75}
+.client-cancel-warning{margin:12px 0 0;font-size:.85rem;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#e0a100 10%,transparent)}
+.client-confirmed-chip{display:inline-block;margin-top:3px;font-size:.72rem;font-weight:700;color:#16a34a}
+.booking-rules form{display:grid;gap:8px;margin-top:12px}
+.booking-rules .field-hint{margin:-2px 0 6px;font-size:.78rem;opacity:.7}
+.booking-rules-blocked{margin-top:22px;display:grid;gap:8px}
+.booking-rules-blocked ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.booking-rules-blocked li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.booking-rules-blocked li div{display:grid;gap:2px}
+.booking-rules-blocked small{opacity:.7}

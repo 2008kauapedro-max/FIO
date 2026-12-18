@@ -49,7 +49,7 @@ export async function bootstrap(ctx: TenantContext): Promise<Bootstrap> {
  const results=await Promise.all([
   db.from('barbershops').select('*').eq('id',shopId).single(),
   db.from('services').select('*').eq('barbershop_id',shopId).order('name'),
-  db.from('appointments').select('id,client_id,barber_id,service_id,starts_at,ends_at,status,price_cents,subscription_id').eq('barbershop_id',shopId).gte('starts_at',from).order('starts_at').limit(500),
+  db.from('appointments').select('id,client_id,barber_id,service_id,starts_at,ends_at,status,price_cents,subscription_id,client_confirmed_at').eq('barbershop_id',shopId).gte('starts_at',from).order('starts_at').limit(500),
   db.from('customers').select('id,name,phone,user_id').eq('barbershop_id',shopId).order('name').limit(500),
   db.from('memberships').select('*').eq('barbershop_id',shopId).eq('active',true),
   db.from('client_subscriptions').select('*').eq('barbershop_id',shopId).order('expires_at').limit(500),

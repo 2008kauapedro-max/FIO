@@ -793,6 +793,26 @@ export function createApp(authenticator: Authenticator=authenticate) {
  app.delete('/api/push/devices',async(req,res)=>{
   const c=ctx(res),v=z.object({endpoint:z.string().max(2048)}).strict().parse(req.body);const r=await c.db.rpc('disable_appointment_push',{p_shop:c.shopId,p_endpoint:v.endpoint});dbError(r.error);res.json({ok:true});
  });
+ app.post('/api/appointments/:id/confirm-presence',rateLimitByUser('appointment-confirm',60_000,20),async(req,res)=>{
+  const c=ctx(res),id=z.uuid().parse(req.params.id);z.object({confirmed:z.literal(true)}).strict().parse(req.body);
+  if(c.member.role!=='CLIENT')throw new ApiError(403,'FORBIDDEN','Somente o cliente confirma a própria presença.');
+  const r=await c.db.rpc('client_confirm_appointment',{p_shop:c.shopId,p_id:id});dbError(r.error);res.json({ok:true});
+ });
+ app.patch('/api/settings/booking-rules',rateLimitByUser('booking-rules',60_000,10),async(req,res)=>{
+  const c=ctx(res);requireOwner(c);
+  const v=z.object({cancelHours:z.number().int().min(1).max(48),noShowLimit:z.number().int().min(0).max(10),returnReminders:z.boolean()}).strict().parse(req.body);
+  const r=await c.db.rpc('fio_set_booking_rules',{p_shop:c.shopId,p_cancel_hours:v.cancelHours,p_no_show_limit:v.noShowLimit,p_return_reminders:v.returnReminders});dbError(r.error);
+  res.set('Cache-Control','no-store').json({ok:true});
+ });
+ app.get('/api/owner/no-show-blocked',async(_req,res)=>{
+  const c=ctx(res);requireOwner(c);
+  const r=await c.db.rpc('fio_no_show_blocked',{p_shop:c.shopId});dbError(r.error);
+  res.set('Cache-Control','no-store').json(r.data??[]);
+ });
+ app.post('/api/owner/customers/:id/forgive-no-shows',rateLimitByUser('forgive-no-shows',60_000,20),async(req,res)=>{
+  const c=ctx(res);requireOwner(c);const id=z.uuid().parse(req.params.id);z.object({confirmed:z.literal(true)}).strict().parse(req.body);
+  const r=await c.db.rpc('fio_forgive_no_shows',{p_shop:c.shopId,p_customer:id});dbError(r.error);res.json({ok:true});
+ });
  app.patch('/api/appointments/:id',rateLimitByUser('appointment-status',60_000,30),async(req,res)=>{
   const c=ctx(res),id=z.uuid().parse(req.params.id),v=z.object({status:z.enum(['confirmed','in_service','completed','cancelled','no_show']),confirmed:z.literal(true)}).strict().parse(req.body);
   const r=await c.db.rpc('transition_appointment',{p_shop:c.shopId,p_id:id,p_status:v.status});dbError(r.error);res.json({ok:true});

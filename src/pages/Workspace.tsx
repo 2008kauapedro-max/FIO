@@ -130,6 +130,50 @@ function CustomerCapacityWarning(p:WorkspaceProps){
   <button type="button" className="primary" onClick={()=>navigate(`${p.base}/plano-fio`)}>{t('capacity.upgrade')}</button>
  </aside>;
 }
+function BookingRulesSettings(p:WorkspaceProps){
+ const {t,formatDate}=useI18n();
+ const shop=p.data.shop;
+ const [cancelHours,setCancelHours]=useState(String(shop.booking_cancel_hours??2));
+ const [noShowLimit,setNoShowLimit]=useState(String(shop.no_show_limit??2));
+ const [returnReminders,setReturnReminders]=useState(shop.return_reminders!==false);
+ const [blocked,setBlocked]=useState<{customer_id:string;name:string;no_shows:number;last_no_show:string}[]>([]);
+ const [busy,setBusy]=useState(false);
+ async function loadBlocked(){
+  if(p.demo)return;
+  try{setBlocked(await api<{customer_id:string;name:string;no_shows:number;last_no_show:string}[]>('/owner/no-show-blocked',shop.id));}catch{setBlocked([]);}
+ }
+ useEffect(()=>{void loadBlocked();// eslint-disable-next-line react-hooks/exhaustive-deps
+ },[shop.id]);
+ async function save(e:FormEvent){
+  e.preventDefault();if(busy)return;setBusy(true);
+  try{
+   if(!p.demo){await api('/settings/booking-rules',shop.id,{cancelHours:Number(cancelHours),noShowLimit:Number(noShowLimit),returnReminders},'PATCH');await p.refresh().catch(()=>undefined);}
+   p.notify(t('rules.saved'));void loadBlocked();
+  }catch(err){p.notify((err as Error).message);}finally{setBusy(false);}
+ }
+ async function forgive(id:string,name:string){
+  if(busy||!window.confirm(t('rules.forgiveConfirm',{name})))return;setBusy(true);
+  try{await api(`/owner/customers/${id}/forgive-no-shows`,shop.id,{confirmed:true});p.notify(t('rules.forgiven',{name}));await loadBlocked();}
+  catch(err){p.notify((err as Error).message);}finally{setBusy(false);}
+ }
+ return <section className="settings-card booking-rules">
+  <h2>{t('rules.title')}</h2>
+  <p className="muted">{t('rules.desc')}</p>
+  <form onSubmit={save}>
+   <Field label={t('rules.cancelHours')}><select value={cancelHours} onChange={e=>setCancelHours(e.target.value)}>{[1,2,3,4,6,12,24,48].map(h=><option key={h} value={h}>{t('rules.hoursOption',{count:h})}</option>)}</select></Field>
+   <p className="field-hint">{t('rules.cancelHint')}</p>
+   <Field label={t('rules.noShowLimit')}><select value={noShowLimit} onChange={e=>setNoShowLimit(e.target.value)}><option value="0">{t('rules.noShowOff')}</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{t('rules.noShowOption',{count:n})}</option>)}</select></Field>
+   <p className="field-hint">{t('rules.noShowHint')}</p>
+   <label className="check-row"><input type="checkbox" checked={returnReminders} onChange={e=>setReturnReminders(e.target.checked)}/>{t('rules.returnReminders')}</label>
+   <p className="field-hint">{t('rules.returnHint')}</p>
+   <button className="primary" disabled={busy}>{busy?t('rules.saving'):t('rules.save')}</button>
+  </form>
+  <div className="booking-rules-blocked">
+   <h3>{t('rules.blockedTitle')}</h3>
+   {blocked.length?<ul>{blocked.map(b=><li key={b.customer_id}><div><strong>{b.name}</strong><small>{t('rules.blockedInfo',{count:b.no_shows,date:formatDate(b.last_no_show,{timeZone:shop.timezone,day:'2-digit',month:'2-digit'})})}</small></div><button type="button" className="secondary" disabled={busy} onClick={()=>void forgive(b.customer_id,b.name)}>{t('rules.forgive')}</button></li>)}</ul>:<p className="muted">{t('rules.blockedNone')}</p>}
+  </div>
+ </section>;
+}
 function StaffHome(p:WorkspaceProps){
  const {t,formatDate,formatTime}=useI18n();
  const navigate=useNavigate();
@@ -423,6 +467,10 @@ function AppointmentRow({appointment:a,data,onClick}:{appointment:Appointment;da
     )?.display_name}
    </span>
 
+   {a.client_confirmed_at&&['scheduled','confirmed'].includes(a.status)&&
+    <small className="client-confirmed-chip">✓ {t('commit.clientConfirmed')}</small>
+   }
+
   </div>
 
   <span className={`status ${a.status}`}>
@@ -465,8 +513,35 @@ function ClientAgenda(p:WorkspaceProps){
    :null
  );
  const [reschedule,setReschedule]=useState<Appointment|null>(null);
+ const [repeatOf,setRepeatOf]=useState<Appointment|null>(null);
  const [busy,setBusy]=useState(false);
  const [linkOpened,setLinkOpened]=useState(false);
+ const cancelHours=data.shop.booking_cancel_hours??2,noShowLimit=data.shop.no_show_limit??2;
+
+ // "Ta na hora do corte": o aviso abre direto o agendamento do mesmo corte.
+ useEffect(()=>{
+  const id=new URLSearchParams(routeLocation.search).get('repetir');
+  if(!id)return;
+  let alive=true;
+  const known=data.appointments.find(a=>a.id===id);
+  void (known?Promise.resolve(known):api<Appointment>(`/appointments/${id}`,data.shop.id))
+   .then(found=>{if(alive)setRepeatOf(found);})
+   .catch(()=>{if(alive)setBooking(true);});
+  return()=>{alive=false};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[routeLocation.search]);
+
+ async function confirmPresence(appointment:Appointment){
+  if(busy)return;
+  setBusy(true);
+  try{
+   if(p.demo)p.updateDemo(d=>({...d,appointments:d.appointments.map(x=>x.id===appointment.id?{...x,client_confirmed_at:new Date().toISOString()}:x)}));
+   else{await api(`/appointments/${appointment.id}/confirm-presence`,data.shop.id,{confirmed:true});await p.refresh().catch(()=>undefined);}
+   setSelected(null);
+   p.notify(t('commit.confirmedToast'));
+  }catch(e){p.notify((e as Error).message);}
+  finally{setBusy(false);}
+ }
 
  useEffect(()=>{
 
@@ -524,6 +599,21 @@ function ClientAgenda(p:WorkspaceProps){
    Date.parse(b.starts_at)-Date.parse(a.starts_at)
   )
   .slice(0,5);
+
+ const needsConfirm=upcoming.find(a=>
+  ['scheduled','confirmed'].includes(a.status)&&
+  !a.client_confirmed_at&&
+  Date.parse(a.starts_at)>Date.now()&&
+  Date.parse(a.starts_at)-Date.now()<=48*3600000
+ );
+
+ const lastNoShow=data.appointments
+  .filter(a=>a.status==='no_show')
+  .sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at))[0];
+
+ const lastCompleted=data.appointments
+  .filter(a=>a.status==='completed'&&data.services.some(s=>s.id===a.service_id&&s.active))
+  .sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at))[0];
 
  const latestNotice=data.notifications.find(n=>
   n.appointment_id&&
@@ -600,6 +690,35 @@ function ClientAgenda(p:WorkspaceProps){
    }
   />
 
+  {needsConfirm&&
+   <section className="client-confirm-banner" role="alert">
+    <div>
+     <span className="eyebrow">{t('commit.confirmEyebrow')}</span>
+     <strong>{t('commit.confirmTitle',{date:formatDate(needsConfirm.starts_at,{timeZone:zone,weekday:'long',day:'2-digit',month:'2-digit'}),time:formatTime(needsConfirm.starts_at,{timeZone:zone})})}</strong>
+     <small>{t('commit.confirmDesc',{hours:cancelHours})}</small>
+    </div>
+    <div className="client-confirm-actions">
+     <button className="primary" disabled={busy} onClick={()=>void confirmPresence(needsConfirm)}>{t('commit.confirmButton')}</button>
+     <button className="secondary" disabled={busy} onClick={()=>setSelected(needsConfirm)}>{t('commit.cantGo')}</button>
+    </div>
+   </section>
+  }
+
+  {lastNoShow&&noShowLimit>0&&
+   <section className="client-noshow-warning" role="status">
+    <strong>{t('commit.noShowTitle')}</strong>
+    <small>{t('commit.noShowDesc',{date:formatDate(lastNoShow.starts_at,{timeZone:zone,day:'2-digit',month:'2-digit'}),count:noShowLimit})}</small>
+   </section>
+  }
+
+  {lastCompleted&&!upcoming.length&&
+   <button className="client-repeat-card" onClick={()=>setRepeatOf(lastCompleted)}>
+    <span className="eyebrow">{t('commit.repeatEyebrow')}</span>
+    <strong>{t('commit.repeatTitle')}</strong>
+    <small>{data.services.find(s=>s.id===lastCompleted.service_id)?.name} · {data.team.find(m=>m.user_id===lastCompleted.barber_id)?.display_name??t('ws.professional')}</small>
+   </button>
+  }
+
   {latestNotice&&
    <section className="client-agenda-notice">
 
@@ -653,6 +772,8 @@ function ClientAgenda(p:WorkspaceProps){
 
    }
 
+   <p className="client-rules-note">{t('commit.rulesNote',{hours:cancelHours})}{noShowLimit>0?' '+t('commit.rulesNoShow',{count:noShowLimit}):''}</p>
+
   </section>
 
   {recentChanges.length>0&&
@@ -693,6 +814,14 @@ function ClientAgenda(p:WorkspaceProps){
     {...p}
     appointment={reschedule}
     onClose={()=>setReschedule(null)}
+   />
+  }
+
+  {repeatOf&&
+   <BookingModal
+    {...p}
+    repeatOf={repeatOf}
+    onClose={()=>setRepeatOf(null)}
    />
   }
 
@@ -762,7 +891,24 @@ function ClientAgenda(p:WorkspaceProps){
 
     </div>
 
+    {['scheduled','confirmed'].includes(selected.status)&&Date.parse(selected.starts_at)>Date.now()&&
+     <p className="client-cancel-warning">{selected.client_confirmed_at?t('commit.alreadyConfirmed')+' ':''}{t('commit.cancelWarning',{hours:cancelHours})}</p>
+    }
+
     <div className="modal-actions">
+
+     {['scheduled','confirmed'].includes(selected.status)&&
+      !selected.client_confirmed_at&&
+      Date.parse(selected.starts_at)>Date.now()&&
+      Date.parse(selected.starts_at)-Date.now()<=48*3600000&&
+      <button
+       className="primary"
+       disabled={busy}
+       onClick={()=>void confirmPresence(selected)}
+      >
+       {t('commit.confirmButton')}
+      </button>
+     }
 
      {['scheduled','confirmed']
       .includes(selected.status)&&
@@ -1902,7 +2048,7 @@ export function Settings(p:WorkspaceProps){
  }
  const owner=p.data.membership.role==='OWNER',solo=p.data.shop.operation_mode==='SOLO',navigate=useNavigate();
  const planDisplay=fioPlanPublicName(p.data.plan);
- const [section,setSection]=useState<'home'|'profile'|'barbershop'|'plan'|'access'|'account'|'language'|'hours'|'schedule'|'theme'|'notifications'|'help'>('home');
+ const [section,setSection]=useState<'home'|'profile'|'barbershop'|'plan'|'access'|'account'|'language'|'hours'|'rules'|'schedule'|'theme'|'notifications'|'help'>('home');
  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[section]);
  const [displayName,setDisplayName]=useState(p.data.membership.display_name);
  const [phone,setPhone]=useState(p.data.membership.phone??'');
@@ -1982,6 +2128,7 @@ export function Settings(p:WorkspaceProps){
   ['account',t('settings.accountSecurity'),KeyRound],
   ['language',t('settings.language'),Languages],
   ...(owner?[['hours',t('settings.businessHours'),Clock3] as const]:[]),
+  ...(owner?[['rules',t('rules.title'),ShieldCheck] as const]:[]),
   ...(owner&&!solo?[['schedule',t('settings.teamSchedule'),CalendarDays] as const]:[]),
   ['theme',t('settings.colors'),Palette],
   ['notifications','Notificações',Bell],
@@ -1990,7 +2137,7 @@ export function Settings(p:WorkspaceProps){
  const groupedSections=[
   {label:t('settings.groupProfile'),items:sections.filter(([key])=>key==='profile'||key==='barbershop')},
   {label:t('settings.groupSecurity'),items:sections.filter(([key])=>key==='account'||key==='access')},
-  {label:t('settings.groupPreferences'),items:sections.filter(([key])=>key==='language'||key==='hours'||key==='schedule'||key==='theme'||key==='notifications')},
+  {label:t('settings.groupPreferences'),items:sections.filter(([key])=>key==='language'||key==='hours'||key==='rules'||key==='schedule'||key==='theme'||key==='notifications')},
   {label:t('settings.groupPlan'),items:sections.filter(([key])=>key==='plan')},
   {label:t('settings.groupSupport'),items:sections.filter(([key])=>key==='help')},
  ].filter(group=>group.items.length>0);
@@ -2050,7 +2197,7 @@ export function Settings(p:WorkspaceProps){
        <CircleHelp size={17}/>{t('settings.support')}
       </button>
      </section>
-    }{section==='hours'&&owner&&<BusinessHoursSettings {...p}/>} {section==='schedule'&&owner&&<StaffSchedule {...p}/>} {section==='language'&&<section className="settings-card"><LanguageSettings onSave={async preferences=>{if(!supabase)throw new Error(t('errors.generic'));await saveLocalePreferences(supabase,p.data.shop.id,preferences);p.notify(t('language.saved'));}}/></section>}
+    }{section==='hours'&&owner&&<BusinessHoursSettings {...p}/>} {section==='rules'&&owner&&<BookingRulesSettings {...p}/>} {section==='schedule'&&owner&&<StaffSchedule {...p}/>} {section==='language'&&<section className="settings-card"><LanguageSettings onSave={async preferences=>{if(!supabase)throw new Error(t('errors.generic'));await saveLocalePreferences(supabase,p.data.shop.id,preferences);p.notify(t('language.saved'));}}/></section>}
     {section==='profile'&&<>
      <section className="settings-card settings-profile-card">
       <div className="settings-profile-head">
