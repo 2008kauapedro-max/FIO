@@ -342,7 +342,7 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
     <p className="muted">{t('auth.linkInvalidDesc')}</p>
     <Link className="primary full" to={`/login?mode=forgot${audience?`&audience=${encodeURIComponent(audience)}`:''}${shop?`&shop=${encodeURIComponent(shop)}`:''}`}>{t('auth.requestNewLink')}</Link>
    </div>
-   <p className="auth-footer">{t('auth.footer')}</p>
+   <p className="auth-footer">{t('auth.footer')}</p><p className="auth-legal"><span>© 2026 FIO</span><a href="/termos">{t('auth.legalTerms')}</a><a href="/privacidade">{t('auth.legalPrivacy')}</a></p>
   </div>;
  }
 
@@ -466,7 +466,7 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
 
   </div>
 
-  <p className="auth-footer">{t('auth.footer')}</p>
+  <p className="auth-footer">{t('auth.footer')}</p><p className="auth-legal"><span>© 2026 FIO</span><a href="/termos">{t('auth.legalTerms')}</a><a href="/privacidade">{t('auth.legalPrivacy')}</a></p>
  </div>;
 }
 
@@ -589,7 +589,7 @@ function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slu
    </form>
    <button type="button" className="text-button" onClick={()=>supabase?.auth.signOut()}>{t('auth.useAnother')}</button>
   </div>
-  <p className="auth-footer">{t('auth.footer')}</p>
+  <p className="auth-footer">{t('auth.footer')}</p><p className="auth-legal"><span>© 2026 FIO</span><a href="/termos">{t('auth.legalTerms')}</a><a href="/privacidade">{t('auth.legalPrivacy')}</a></p>
  </div>;
 }
 
@@ -705,7 +705,7 @@ export function EmailConfirmationPage(){
     <button className="primary full" onClick={()=>void back()}>{t('auth.backSignIn')}</button>
    </>}
   </div>
-  <p className="auth-footer">{t('auth.footer')}</p>
+  <p className="auth-footer">{t('auth.footer')}</p><p className="auth-legal"><span>© 2026 FIO</span><a href="/termos">{t('auth.legalTerms')}</a><a href="/privacidade">{t('auth.legalPrivacy')}</a></p>
  </div>;
 }
 

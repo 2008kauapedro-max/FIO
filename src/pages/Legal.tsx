@@ -77,7 +77,7 @@ function LegalDocumentView({kind}:{kind:LegalKind}){
       <Link key={key} to={DOCUMENTS[key].path}>{DOCUMENTS[key].label}</Link>
      )}</div>
     </nav>
-    <div className="fio-legal-end">FIO · Informação clara para contratar com segurança.</div>
+    <div className="fio-legal-end">© 2026 FIO. Todos os direitos reservados. · Informação clara para contratar com segurança.</div>
    </main>
   </div>
  </div>;

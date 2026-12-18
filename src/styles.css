@@ -6190,3 +6190,5 @@ body:has(.workspace),
 .app-crash-card p{margin:0;opacity:.75;line-height:1.45}
 .app-crash-card .primary{width:100%;min-height:48px}
 .app-crash-card a{color:#fff;opacity:.7}
+.auth-legal{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0;font-size:.72rem;opacity:.55}
+.auth-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}

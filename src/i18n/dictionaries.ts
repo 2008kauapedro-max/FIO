@@ -2028,3 +2028,6 @@ Object.assign(en,{
  "androidPlan.current":"Your current plan: {{plan}}",
  "androidPlan.text":"The FIO subscription is not purchased or paid in the Android app. Your plan keeps working normally here."
 });
+
+Object.assign(ptBR,{"auth.legalTerms":"Termos de uso","auth.legalPrivacy":"Privacidade"});
+Object.assign(en,{"auth.legalTerms":"Terms of use","auth.legalPrivacy":"Privacy"});
