@@ -176,7 +176,7 @@ function AppLoading(){
  >
   {brand?.logo&&!platform
    ?<img className="fio-loading-brand-logo" src={brand.logo} alt={brand.name}/>
-   :<img className="fio-loading-brand-logo is-fio" src="/FIOlogo+nome/Branco.png" alt="FIO"/>
+   :<img className="fio-loading-brand-logo is-fio" src={(()=>{try{return localStorage.getItem('fio-theme')==='light';}catch{return false;}})()?'/FIOlogo+nome/Preto.png':'/FIOlogo+nome/Branco.png'} alt="FIO"/>
   }
  </div>;
 }

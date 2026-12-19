@@ -6377,3 +6377,6 @@ body:has(.workspace),
 .home-carousel-slide{position:relative}
 .home-carousel-badge{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:999px;font-size:.68rem;font-weight:900;letter-spacing:.08em;background:#fff;color:#151210;animation:promoShine 1.6s ease-in-out infinite}
 @keyframes promoShine{0%,100%{box-shadow:0 0 0 0 rgba(243,212,140,.7)}50%{box-shadow:0 0 0 7px rgba(243,212,140,0)}}
+/* Cabecalho solido: o titulo da pagina nao aparece por tras da logo ao rolar */
+.topbar{background:#0a0a0a!important}
+[data-theme='light'] .topbar{background:#fbfbf8!important}
