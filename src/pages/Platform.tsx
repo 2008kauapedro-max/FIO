@@ -1,8 +1,9 @@
+import { PlatformStore } from './PlatformStore';
 import {AuthCaptcha,captchaSiteKey} from '../components/AuthCaptcha';
 import { useEffect,useState,type FormEvent,type ReactNode } from 'react';
 import { Link,NavLink,Navigate,useLocation,useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
-import { LayoutDashboard, Store, Wallet, Activity, Settings, LogOut, ArrowLeft, ShieldCheck, MoreHorizontal, X, SlidersHorizontal, Download } from 'lucide-react';
+import { LayoutDashboard, Store, Wallet, Activity, Settings, LogOut, ArrowLeft, ShieldCheck, MoreHorizontal, X, SlidersHorizontal, Download ,ShoppingBag} from 'lucide-react';
 import { api,supabase,RequestError } from '../lib/api';
 import { Modal } from '../components/ui';
 import type { PlatformAdmin,PlatformShop,SaasPlan,AuditEvent,Page,PlatformOverview,PlatformSection } from '../../shared/platform';
@@ -56,7 +57,7 @@ function PlatformGate(){
  if(!r.data)return <div className="pf-login"><State loading/></div>;
  return <PlatformWorkspace admin={r.data}/>;
 }
-const nav=[['','Visão geral',LayoutDashboard],['/barbearias','Barbearias',Store],['/assinaturas','Assinaturas',Wallet],['/suporte','Mensagens',Bell],['/atividade','Atividade',Activity],['/ai','Copiloto',Sparkles],['/alertas','Alertas',Bell],['/configuracoes','Configurações',Settings]] as const;
+const nav=[['','Visão geral',LayoutDashboard],['/barbearias','Barbearias',Store],['/assinaturas','Assinaturas',Wallet],['/suporte','Mensagens',Bell],['/atividade','Atividade',Activity],['/ai','Copiloto',Sparkles],['/alertas','Alertas',Bell],['/loja','FIO Store',ShoppingBag],['/configuracoes','Configurações',Settings]] as const;
 function PlatformWorkspace({admin}:{admin:PlatformAdmin}){
  const {pathname}=useLocation();
  const [mobileMenuOpen,setMobileMenuOpen]=useState(false),[installPrompt,setInstallPrompt]=useState<InstallPromptEvent|null>(null),[installHelp,setInstallHelp]=useState(false);
@@ -74,10 +75,11 @@ function PlatformWorkspace({admin}:{admin:PlatformAdmin}){
  else if(pathname==='/platform/configuracoes')content=<><Configuration admin={admin} onInstall={()=>void installPlatform()} installReady={Boolean(installPrompt)}/><PlatformPush/></>;
  else if(pathname==='/platform/ai')content=<PlatformCopilot/>;
  else if(pathname==='/platform/alertas')content=<PlatformAlerts/>;
+ else if(pathname==='/platform/loja')content=<PlatformStore/>;
  else return <Navigate replace to="/platform"/>;
 
  const mobilePrimary=[['','Visão geral',LayoutDashboard],['/barbearias','Barbearias',Store],['/ai','Copiloto',Sparkles]] as const;
- const mobileMore=[['/assinaturas','Assinaturas',Wallet],['/suporte','Mensagens',Bell],['/atividade','Atividade',Activity],['/alertas','Alertas',Bell],['/configuracoes','Configurações',Settings]] as const;
+ const mobileMore=[['/assinaturas','Assinaturas',Wallet],['/suporte','Mensagens',Bell],['/atividade','Atividade',Activity],['/alertas','Alertas',Bell],['/loja','FIO Store',ShoppingBag],['/configuracoes','Configurações',Settings]] as const;
  return <div className="pf-shell">
   <aside className="pf-sidebar">
    <Link className="pf-logo pf-logo-image" to="/platform" aria-label="FIO"><img src="/FIOlogo+nome/Branco.png" alt="FIO"/></Link>

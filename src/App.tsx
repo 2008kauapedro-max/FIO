@@ -5,7 +5,7 @@ import { clientContext,rememberClientShop } from './lib/client-context';
 import { explicitClientSlug } from './lib/branding-scope';
 import { useCallback,useEffect,useRef,useState,lazy,Suspense,type CSSProperties } from 'react';
 import { Link,NavLink,Navigate,useLocation,useNavigate } from 'react-router-dom';
-import {LayoutDashboard,CalendarDays,Bell,Sparkles,Users,Scissors,UserRound,Wallet,LogOut,Menu,X,Images,Megaphone,Sun,Moon,Crown,CircleHelp,Settings,MoreHorizontal,Power,Plus,Trash2,CheckCircle2} from 'lucide-react';
+import {LayoutDashboard,CalendarDays,Bell,Sparkles,Users,Scissors,UserRound,Wallet,LogOut,Menu,X,Images,Megaphone,Sun,Moon,Crown,CircleHelp,Settings,MoreHorizontal,Power,Plus,Trash2,CheckCircle2,ShoppingBag} from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import type { Bootstrap,Membership,Notification,Role } from '../shared/domain';
 import { planAllows,type FioFeature } from '../shared/entitlements';
@@ -24,6 +24,7 @@ import { FioPlans } from './pages/FioPlans';
 import { PlatformPixDiagnostic } from './pages/PlatformPixDiagnostic';
 import { LegalPage } from './pages/Legal';
 import { NotificationGate } from './components/NotificationGate';
+import { FioStore } from './pages/FioStore';
 import { isAndroidApp } from './lib/push';
 import { Modal } from './components/ui';
 import { WhatsAppIcon } from './components/WhatsAppIcon';
@@ -191,6 +192,7 @@ const navItems:NavItem[]=[
  {path:'/profissionais',label:'Profissionais',icon:UserRound,roles:['CLIENT']},
  {path:'/servicos',label:'Serviços',icon:Scissors,roles:['OWNER','BARBER','CLIENT']},
  {path:'/assinaturas',label:'Pacotes de cortes',icon:Wallet,roles:['OWNER','CLIENT']},
+ {path:'/loja',label:'FIO Store',icon:ShoppingBag,roles:['OWNER','BARBER']},
  {path:'/plano-fio',label:'Plano FIO',icon:Crown,roles:['OWNER']},
  {path:'/configuracoes',label:'Configurações',icon:Settings,roles:['OWNER','BARBER','CLIENT']},
  {path:'/suporte',label:'Ajuda e suporte',icon:CircleHelp,roles:['OWNER','BARBER','CLIENT']}
@@ -229,6 +231,7 @@ export default function App(){
   '/assinaturas':'nav.packages',
   '/comunicacao':'nav.communication',
   '/plano-fio':'nav.fioPlan',
+  '/loja':'nav.store',
   '/configuracoes':'nav.settings',
   '/suporte':'nav.support'
  } as Record<string,string>)[path]??'nav.overview');
@@ -535,6 +538,7 @@ export default function App(){
   case '/equipe':content=<Team {...props}/>;break;
    case '/profissionais':content=role==='CLIENT'?<ClientTeam {...props}/>:<Team {...props}/>;break;
   case '/servicos':content=role==='CLIENT'?<ClientServices {...props}/>:<Services {...props}/>;break;
+  case '/loja':content=<FioStore {...props}/>;break;
   case '/assinaturas':content=<Subscriptions {...props}/>;break;
   case '/plano-fio':content=isAndroidApp()?<AndroidPlanNotice plan={data.plan}/>:<FioPlans {...props}/>;break;
   case '/configuracoes':content=<SettingsPage {...props}/>;break;

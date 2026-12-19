@@ -2110,3 +2110,10 @@ Object.assign(en,{"ct.cutsWithYou":"{{count}} cuts with you","ct.owner":"Owner",
 
 Object.assign(ptBR,{"app.fioManagement":"FIO Gestão"});
 Object.assign(en,{"app.fioManagement":"FIO Management"});
+
+// FIO Store
+Object.assign(ptBR,{"nav.store":"FIO Store","store.subtitle":"Equipamentos bem avaliados, escolhidos pelo FIO para a sua barbearia.","store.all":"Tudo","store.cat.maquinas":"Máquinas","store.cat.laminas":"Lâminas e navalhas","store.cat.cuidados":"Cuidados","store.cat.acessorios":"Acessórios","store.cat.moveis":"Móveis","store.loading":"Carregando produtos…","store.empty":"Em breve: produtos selecionados para você.","store.loadFailed":"Não foi possível abrir a loja agora.","store.featured":"Destaque","store.from":"a partir de","store.cta":"Ver no Mercado Livre","store.disclaimer":"Links de parceiros: o FIO pode receber uma comissão pelas compras, sem custo extra para você. Preços e estoque são do Mercado Livre."});
+Object.assign(en,{"nav.store":"FIO Store","store.subtitle":"Well-rated gear picked by FIO for your shop.","store.all":"All","store.cat.maquinas":"Clippers","store.cat.laminas":"Blades & razors","store.cat.cuidados":"Care","store.cat.acessorios":"Accessories","store.cat.moveis":"Furniture","store.loading":"Loading products…","store.empty":"Coming soon: products picked for you.","store.loadFailed":"Couldn't open the store right now.","store.featured":"Featured","store.from":"from","store.cta":"View on Mercado Livre","store.disclaimer":"Partner links: FIO may earn a commission at no extra cost to you. Prices and stock are set by Mercado Livre."});
+
+Object.assign(ptBR,{"home.store.badge":"NOVO","home.store.e":"Chegou no FIO","home.store.t":"FIO Store: equipamento de respeito","home.store.x":"Máquinas, lâminas e acessórios bem avaliados, escolhidos pra sua barbearia.","home.store.a":"Ver a loja"});
+Object.assign(en,{"home.store.badge":"NEW","home.store.e":"New in FIO","home.store.t":"FIO Store: serious gear","home.store.x":"Well-rated clippers, blades and accessories picked for your shop.","home.store.a":"Open the store"});

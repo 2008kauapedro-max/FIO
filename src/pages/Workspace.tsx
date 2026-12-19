@@ -69,7 +69,7 @@ function CustomerAvatar({
  </span>;
 }
 
-type HomeSlide={eyebrow:string;title:string;text:string;action:string;kind:'route'|'public'|'install'|'info';to?:string};
+type HomeSlide={eyebrow:string;title:string;text:string;action:string;kind:'route'|'public'|'install'|'info';to?:string;image?:string;badge?:string;promo?:boolean};
 function HomeCarousel(p:WorkspaceProps){
  const {t}=useI18n();
  const navigate=useNavigate(),role=p.data.membership.role;
@@ -82,12 +82,14 @@ function HomeCarousel(p:WorkspaceProps){
    ]
   :role==='OWNER'
    ?[
+     {eyebrow:t('home.store.e'),title:t('home.store.t'),text:t('home.store.x'),action:t('home.store.a'),kind:'route',to:`${p.base}/loja`,image:'/promo/fio-store.webp',badge:t('home.store.badge'),promo:true},
      {eyebrow:t('home.owner.s1e'),title:t('home.owner.s1t'),text:t('home.owner.s1x'),action:t('home.owner.s1a'),kind:'public'},
      {eyebrow:t('home.owner.s2e'),title:t('home.owner.s2t'),text:t('home.owner.s2x'),action:t('home.owner.s2a'),kind:'route',to:`${p.base}/agenda`},
      {eyebrow:t('home.owner.s3e'),title:t('home.owner.s3t'),text:t('home.owner.s3x'),action:t('home.owner.s3a'),kind:'route',to:`${p.base}/configuracoes`},
      {eyebrow:t('home.owner.s4e'),title:t('home.owner.s4t'),text:t('home.owner.s4x'),action:t('home.owner.s4a'),kind:'info'}
     ]
    :[
+     {eyebrow:t('home.store.e'),title:t('home.store.t'),text:t('home.store.x'),action:t('home.store.a'),kind:'route',to:`${p.base}/loja`,image:'/promo/fio-store.webp',badge:t('home.store.badge'),promo:true},
      {eyebrow:t('home.staff.s1e'),title:t('home.staff.s1t'),text:t('home.staff.s1x'),action:t('home.staff.s1a'),kind:'route',to:`${p.base}/agenda`},
      {eyebrow:t('home.staff.s2e'),title:t('home.staff.s2t'),text:t('home.staff.s2x'),action:t('home.staff.s2a'),kind:'install'},
      {eyebrow:t('home.staff.s3e'),title:t('home.staff.s3t'),text:t('home.staff.s3x'),action:t('home.staff.s3a'),kind:'info'}
@@ -104,8 +106,9 @@ function HomeCarousel(p:WorkspaceProps){
   }
  };
  return <section className="home-carousel home-carousel-featured" aria-label={t('home.carouselAria')}>
-  <div className="home-carousel-track">{slides.map((slide,i)=><article key={`${slide.eyebrow}-${i}`} className={`home-carousel-slide ${i===index?'active':''}`} aria-hidden={i!==index}>
-   <div className="home-carousel-copy"><p className="eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2><p>{slide.text}</p></div>
+  <div className="home-carousel-track">{slides.map((slide,i)=><article key={`${slide.eyebrow}-${i}`} className={`home-carousel-slide ${i===index?'active':''} ${slide.promo?'is-promo':''}`} aria-hidden={i!==index}>
+   {slide.image&&<img className="home-carousel-bg" src={slide.image} alt="" onError={e=>{e.currentTarget.style.display='none';}}/>}
+   <div className="home-carousel-copy">{slide.badge&&<span className="home-carousel-badge">{slide.badge}</span>}<p className="eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2><p>{slide.text}</p></div>
    <button type="button" className={`secondary home-carousel-action ${slide.kind==='info'?'future':''}`} disabled={slide.kind==='info'} tabIndex={i===index?0:-1} onClick={()=>void run(slide)}>{slide.action}{slide.kind!=='info'&&<ArrowUpRight size={16}/>}</button>
   </article>)}</div>
   <div className="home-carousel-footer">
