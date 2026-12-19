@@ -262,7 +262,7 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
     const result=await supabase.auth.signUp({
      email,
      password:submittedPassword,
-     options:{captchaToken:captchaToken||undefined,emailRedirectTo:`${window.location.origin}/confirm-email?${query.toString()}`,data:{account_phone:signupPhone.trim(),...(audience!=='client'?{display_name:signupName.trim()}: {})}}
+     options:{captchaToken:captchaToken||undefined,emailRedirectTo:`${window.location.origin}/confirm-email?${query.toString()}`,data:{account_phone:signupPhone.trim(),display_name:signupName.trim()}}
     });
 
     if(result.error){
@@ -385,7 +385,7 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
     <button type="button" role="tab" aria-selected={mode==='signup'} className={mode==='signup'?'is-active':''} onClick={()=>{setMode('signup');setMessage('');setHint(null);}}>{t('auth.tabSignup')}</button>
    </div>}
    <form onSubmit={submit}>
-    {!reset&&mode==='signup'&&audience!=='client'&&<Field label={t('auth.yourName')}>
+    {!reset&&mode==='signup'&&<Field label={t('auth.yourName')}>
      <input
       type="text"
       autoComplete="name"
