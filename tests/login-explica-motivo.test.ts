@@ -29,3 +29,9 @@ describe('revisao do cadastro no celular',()=>{
   expect(css).toContain('.owner-onboarding .ob-check{display:flex!important;flex-direction:column!important');
  });
 });
+
+describe('foto do servico',()=>{
+ it('dono tem permissao de salvar a foto do servico',()=>{
+  expect(readFileSync('supabase/migrations/20261219020000_foto_servico_permissao.sql','utf8')).toContain('grant insert(image_path), update(image_path) on public.services to authenticated');
+ });
+});
