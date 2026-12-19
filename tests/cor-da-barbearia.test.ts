@@ -32,3 +32,11 @@ describe('profissionais do cliente',()=>{
   expect(ws).toContain('presetBarber={bookWith}');
  });
 });
+
+describe('modo app android',()=>{
+ it('so o app do FIO na Play Store esconde os planos (nao qualquer app que abriu o link)',()=>{
+  const push=readFileSync('src/lib/push.ts','utf8');
+  expect(push).toContain("const ANDROID_PACKAGE='com.usefio.app';");
+  expect(push).not.toContain("document.referrer.startsWith('android-app://')");
+ });
+});

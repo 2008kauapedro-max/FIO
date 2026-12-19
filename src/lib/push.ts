@@ -2,14 +2,18 @@ import {api} from './api';
 
 export type DeviceKind='android-app'|'android-browser'|'iphone-app'|'iphone-browser'|'desktop';
 
-const ANDROID_APP_KEY='fio-android-app';
+// v2: a versao anterior marcava errado quem abria um link vindo de outro app
+// (ex.: WhatsApp/Gmail no Android) e escondia a tela de planos.
+const ANDROID_APP_KEY='fio-android-app-v2';
+const ANDROID_PACKAGE='com.usefio.app';
 
 // O app da Play Store abre o site com ?app=android (ou com referrer android-app://).
 // Guardamos isso para o resto da sessao e proximas aberturas.
 export function isAndroidApp(){
  try{
   const params=new URLSearchParams(location.search);
-  if(params.get('app')==='android'||document.referrer.startsWith('android-app://'))localStorage.setItem(ANDROID_APP_KEY,'1');
+  if(params.get('app')==='android'||document.referrer===`android-app://${ANDROID_PACKAGE}`||document.referrer.startsWith(`android-app://${ANDROID_PACKAGE}/`))localStorage.setItem(ANDROID_APP_KEY,'1');
+  localStorage.removeItem('fio-android-app');
   return localStorage.getItem(ANDROID_APP_KEY)==='1';
  }catch{return false;}
 }
