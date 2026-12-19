@@ -2062,3 +2062,13 @@ Object.assign(en,{
 
 Object.assign(ptBR,{"onboarding.reviewMissingHint":"Confira esta parte e toque em \"Está certo\".","onboarding.reviewPendingList":"Falta conferir: {{list}}."});
 Object.assign(en,{"onboarding.reviewMissingHint":"Check this part and tap \"Looks right\".","onboarding.reviewPendingList":"Still to check: {{list}}."});
+
+// Instalar quando o navegador nao abre a janela sozinho: passo a passo manual
+Object.assign(ptBR,{
+ "public.installUnavailable":"Toque nos 3 pontinhos (⋮) do Chrome, no canto de cima, e escolha \"Instalar app\" ou \"Adicionar à tela inicial\". Em aba anônima o Chrome não deixa instalar.",
+ "app.installUnavailable":"Toque nos 3 pontinhos (⋮) do navegador e escolha \"Instalar app\" ou \"Adicionar à tela inicial\". Em aba anônima não dá para instalar."
+});
+Object.assign(en,{
+ "public.installUnavailable":"Tap Chrome's 3-dot menu (⋮) at the top and choose \"Install app\" or \"Add to Home screen\". Incognito tabs can't install apps.",
+ "app.installUnavailable":"Tap the browser's 3-dot menu (⋮) and choose \"Install app\" or \"Add to Home screen\". Incognito tabs can't install apps."
+});
