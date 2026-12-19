@@ -1,0 +1,24 @@
+import {describe,it,expect} from 'vitest';
+import {readFileSync} from 'node:fs';
+const read=(f:string)=>readFileSync(f,'utf8');
+
+describe('tela de entrar explica o motivo',()=>{
+ it('consulta se o e-mail tem conta so pelo servidor, com limite',()=>{
+  const app=read('server/app.ts');
+  expect(app).toContain("app.post('/api/public/account-status',rateLimit('account-status',{windowMs:60_000,max:8})");
+  const sql=read('supabase/migrations/20261219010000_status_da_conta.sql');
+  expect(sql).toContain('from public,anon,authenticated');
+  expect(sql).toContain('to service_role');
+ });
+ it('mostra abas e botoes de acao',()=>{
+  const auth=read('src/pages/Auth.tsx');
+  expect(auth).toContain('className="auth-tabs"');
+  expect(auth).toContain("t('auth.status.createWithEmail')");
+  expect(auth).toContain("supabase.auth.resend({type:'signup'");
+ });
+ it('previa do cliente usa so a foto do servico',()=>{
+  const ob=read('src/pages/OwnerOnboarding.tsx');
+  expect(ob).toContain("' no-photo'");
+  expect(ob).not.toContain('<span>LOGO</span>');
+ });
+});

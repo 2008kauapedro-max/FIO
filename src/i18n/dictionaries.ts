@@ -2031,3 +2031,31 @@ Object.assign(en,{
 
 Object.assign(ptBR,{"auth.legalTerms":"Termos de uso","auth.legalPrivacy":"Privacidade"});
 Object.assign(en,{"auth.legalTerms":"Terms of use","auth.legalPrivacy":"Privacy"});
+
+// Tela de entrar: abas e motivo do erro
+Object.assign(ptBR,{
+ "auth.tabLogin":"Entrar",
+ "auth.tabSignup":"Criar conta",
+ "auth.status.none":"Não existe conta FIO com este e-mail. Confira se digitou certo ou crie sua conta.",
+ "auth.status.unconfirmed":"Sua conta existe, mas o e-mail ainda não foi confirmado. Abra o e-mail que enviamos (veja também o spam e a aba Promoções).",
+ "auth.status.google":"Esta conta foi criada com o Google. Toque em \"Continuar com Google\" para entrar.",
+ "auth.status.ok":"Senha incorreta. Tente de novo ou crie uma senha nova.",
+ "auth.status.createWithEmail":"Criar conta com este e-mail",
+ "auth.status.resend":"Reenviar e-mail de confirmação",
+ "auth.status.resent":"E-mail reenviado",
+ "auth.status.resentText":"Enviamos de novo. Pode levar alguns minutos; confira também o spam.",
+ "auth.status.resendFailed":"Não foi possível reenviar agora. Espere 1 minuto e tente de novo."
+});
+Object.assign(en,{
+ "auth.tabLogin":"Sign in",
+ "auth.tabSignup":"Create account",
+ "auth.status.none":"There's no FIO account with this email. Check the spelling or create your account.",
+ "auth.status.unconfirmed":"Your account exists, but the email hasn't been confirmed yet. Open the email we sent (check spam too).",
+ "auth.status.google":"This account was created with Google. Tap \"Continue with Google\" to sign in.",
+ "auth.status.ok":"Wrong password. Try again or create a new password.",
+ "auth.status.createWithEmail":"Create an account with this email",
+ "auth.status.resend":"Resend confirmation email",
+ "auth.status.resent":"Email resent",
+ "auth.status.resentText":"Sent again. It may take a few minutes; check spam too.",
+ "auth.status.resendFailed":"Couldn't resend right now. Wait a minute and try again."
+});

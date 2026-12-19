@@ -85,7 +85,9 @@ describe('acesso e loading sem flash',()=>{
     "setMessage(t('auth.loginFailed'))"
    );
 
-  expect(auth).not.toContain("setMode('signup')");
+  // Login errado nunca troca de tela sozinho: so mostra o motivo e um botao.
+  const failure=auth.slice(auth.indexOf('Descobre o motivo para orientar'),auth.indexOf("setMessage(t('auth.loginFailed'))"));
+  expect(failure).not.toContain('setMode(');
 
   expect(auth)
    .not.toContain(

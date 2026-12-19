@@ -352,6 +352,13 @@ export function createApp(authenticator: Authenticator=authenticate) {
   const theme=shop.data.custom_accent||shop.data.accent_color||'#000000';
   res.type('application/manifest+json').set('Cache-Control','public, max-age=0, s-maxage=60').send(JSON.stringify({id:`/client-app/${slug}`,name,short_name:name.slice(0,24),description:`Agendamentos e cuidados de ${name}.`,start_url:`/login?shop=${encodeURIComponent(slug)}&audience=client`,scope:'/',display:'standalone',background_color:'#000000',theme_color:theme,orientation:'portrait-primary',icons:[{src:icon,sizes:'any',purpose:'any'},{src:icon,sizes:'any',purpose:'maskable'}]}));
  });
+ // Tela de entrar: diz se o e-mail tem conta, falta confirmar ou e do Google.
+ app.post('/api/public/account-status',rateLimit('account-status',{windowMs:60_000,max:8}),async(req,res)=>{
+  const v=z.object({email:z.string().trim().toLowerCase().email().max(254)}).parse(req.body);
+  const r=await serviceDb().rpc('fio_account_status',{p_email:v.email});
+  const status=['none','unconfirmed','google','ok'].includes(String(r.data))?String(r.data):'unknown';
+  res.set('Cache-Control','no-store').json({status});
+ });
  // Alarme de erros da tela: vira alerta no painel da plataforma. Nunca falha para quem enviou.
  app.post('/api/public/client-error',rateLimit('client-error',{windowMs:60_000,max:10}),async(req,res)=>{
   const v=z.object({message:z.string().max(1000),where:z.string().max(300).default(''),role:z.string().max(20).default('')}).safeParse(req.body);

@@ -40,6 +40,8 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
  const initialMode:AuthMode=requestedMode==='forgot'?'forgot':requestedMode==='signup'?'signup':'login';
 
  const [mode,setMode]=useState<AuthMode>(initialMode);
+ const [hint,setHint]=useState<'none'|'unconfirmed'|'google'|'ok'|null>(null);
+ const [resent,setResent]=useState(false);
  const [email,setEmail]=useState(params.get('email')??'');
  const [signupName,setSignupName]=useState('');
  const [signupPhone,setSignupPhone]=useState('');
@@ -153,12 +155,33 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
   }catch{setMessage(t('auth.googleOpenFailed'));setBusy(false);}
  }
 
+ async function accountStatus(value:string):Promise<'none'|'unconfirmed'|'google'|'ok'|null>{
+  try{
+   const r=await fetch('/api/public/account-status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:value.trim()})});
+   if(!r.ok)return null;
+   const data=await r.json() as {status?:string};
+   return data.status==='none'||data.status==='unconfirmed'||data.status==='google'||data.status==='ok'?data.status:null;
+  }catch{return null;}
+ }
+
+ async function resendConfirmation(){
+  if(!supabase)return;
+  setBusy(true);
+  try{
+   const query=new URLSearchParams({audience:audience||'owner',email:email.trim()});
+   if(shop)query.set('shop',shop);
+   const r=await supabase.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:`${window.location.origin}/confirm-email?${query.toString()}`}});
+   if(r.error)setMessage(t('auth.status.resendFailed'));
+   else{setResent(true);setMessage(t('auth.status.resentText'));}
+  }finally{setBusy(false);}
+ }
+
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const form=new FormData(e.currentTarget);
   const submittedPassword=String(form.get('password')??password);
   const submittedConfirmPassword=String(form.get('confirmPassword')??confirmPassword);
-  setMessage('');
+  setMessage('');setHint(null);
 
   if(!supabase){
    setMessage(t('auth.unavailable'));
@@ -213,6 +236,8 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
     if(shop)query.set('shop',shop);
     const suffix=query.toString()?`?${query.toString()}`:'';
     const redirect=`${window.location.origin}/reset-password${suffix}`;
+    const status=await accountStatus(email);
+    if(status==='none'||status==='google'){setHint(status);setMessage(t(`auth.status.${status}`));return;}
     const result=await supabase.auth.resetPasswordForEmail(email,{redirectTo:redirect,captchaToken:captchaToken||undefined});
 
     if(result.error){
@@ -264,9 +289,10 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
    const result=await supabase.auth.signInWithPassword({email,password:submittedPassword,options:{captchaToken:captchaToken||undefined}});
 
    if(result.error){
-    // Senha incorreta, usuario Google ou email desconhecido usam erro generico.
-    // Nao redirecionar automaticamente para cadastrar outra conta.
-    setMessage(t('auth.loginFailed'));
+    // Descobre o motivo para orientar: sem conta, falta confirmar, conta Google ou senha errada.
+    const status=(result.error as {code?:string}).code==='email_not_confirmed'?'unconfirmed':await accountStatus(email);
+    if(status){setHint(status);setResent(false);setMessage(t(`auth.status.${status}`));}
+    else setMessage(t('auth.loginFailed'));
     return;
    }
 
@@ -354,6 +380,10 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
    <h1>{heading}</h1>
    <p className="muted">{description}</p>
 
+   {!reset&&mode!=='forgot'&&<div className="auth-tabs" role="tablist">
+    <button type="button" role="tab" aria-selected={mode==='login'} className={mode==='login'?'is-active':''} onClick={()=>{setMode('login');setMessage('');setHint(null);}}>{t('auth.tabLogin')}</button>
+    <button type="button" role="tab" aria-selected={mode==='signup'} className={mode==='signup'?'is-active':''} onClick={()=>{setMode('signup');setMessage('');setHint(null);}}>{t('auth.tabSignup')}</button>
+   </div>}
    <form onSubmit={submit}>
     {!reset&&mode==='signup'&&audience!=='client'&&<Field label={t('auth.yourName')}>
      <input
@@ -425,6 +455,9 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
 
     {needsCaptcha&&<AuthCaptcha onToken={setCaptchaToken} attempt={captchaAttempt}/>}
     {message&&<p role="status" className="notice">{message}</p>}
+    {hint==='none'&&mode!=='signup'&&<button type="button" className="secondary full auth-hint-action" onClick={()=>{setMode('signup');setHint(null);setMessage('');}}>{t('auth.status.createWithEmail')}</button>}
+    {hint==='unconfirmed'&&<button type="button" className="secondary full auth-hint-action" disabled={busy||resent} onClick={()=>void resendConfirmation()}>{resent?t('auth.status.resent'):t('auth.status.resend')}</button>}
+    {hint==='ok'&&mode==='login'&&<button type="button" className="secondary full auth-hint-action" onClick={()=>{setMode('forgot');setHint(null);setMessage('');}}>{t('auth.forgotPassword')}</button>}
 
     <button className="primary full" disabled={busy||(needsCaptcha&&!captchaToken)}>
      {busy

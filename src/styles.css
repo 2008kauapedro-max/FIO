@@ -6192,3 +6192,9 @@ body:has(.workspace),
 .app-crash-card a{color:#fff;opacity:.7}
 .auth-legal{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0;font-size:.72rem;opacity:.55}
 .auth-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Previa do cliente: sem foto do servico, cartao de cor solida (sem logo) */
+.ob-preview.no-photo{background:color-mix(in srgb,var(--ob-accent) 16%,var(--ob-surface));border-color:color-mix(in srgb,var(--ob-accent) 35%,transparent)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:4px 0 18px;border-radius:14px;background:rgba(127,127,127,.14)}
+.auth-tabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:inherit;font-weight:700;opacity:.65}
+.auth-tabs button.is-active{background:#f4f4f2;color:#111;opacity:1}
+.auth-hint-action{margin:-4px 0 12px;min-height:44px}
