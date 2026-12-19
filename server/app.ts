@@ -115,7 +115,9 @@ export function createApp(authenticator: Authenticator=authenticate) {
  app.post('/api/webhooks/syncpay',express.raw({type:'*/*',limit:'64kb'}),async(req,res)=>handleSyncpayWebhook(req,res));
  app.post('/api/webhooks/stripe',express.raw({type:'application/json',limit:'256kb'}),async(req,res)=>handleStripeWebhook(req,res));
  app.post('/api/webhooks/syncpay-annual',express.raw({type:'*/*',limit:'64kb'}),async(req,res)=>handleAnnualCreditCardWebhook(req,res));
- app.use(express.json({limit:'12kb'}));
+ // O despertador do Supabase nao precisa de corpo: nao tenta ler JSON nessa rota.
+ const jsonBody=express.json({limit:'12kb'});
+ app.use((req,res,next)=>req.path==='/api/internal/push/dispatch'?next():jsonBody(req,res,next));
  app.get('/api/health',rateLimit('health',{windowMs:60_000,max:30}), (_req, res) =>res.set('Cache-Control','no-store').json({status:'ok'}));
  app.post('/api/internal/push/dispatch',rateLimit('push-dispatch',{windowMs:60_000,max:12}),async(req,res)=>{
   const expected=process.env.PUSH_DISPATCH_SECRET?.trim()??'';
