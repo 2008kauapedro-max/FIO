@@ -503,8 +503,12 @@ export function AuthPage({reset=false}:{reset?:boolean}) {
  </div>;
 }
 
-function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slug:string;requirePassword:boolean}) {
+function ClientJoinOnboarding({onDone,slug,requirePassword:askPassword}:{onDone:()=>void;slug:string;requirePassword:boolean}) {
  const {t}=useI18n();
+ // Quem ja tem senha (conta criada por e-mail) nao precisa criar outra ao entrar pelo Google.
+ const [hasPassword,setHasPassword]=useState(false);
+ const [autoJoining,setAutoJoining]=useState(true);
+ const requirePassword=askPassword&&!hasPassword;
  const [displayName,setDisplayName]=useState('');
  const [phone,setPhone]=useState('');
  const [password,setPassword]=useState('');
@@ -525,7 +529,19 @@ function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slu
 
    if(metaName)setDisplayName(current=>current||String(metaName).trim());
    if(accountPhone)setPhone(current=>current||accountPhone);
-  });
+   const withPassword=Boolean(user.identities?.some(i=>i.provider==='email'));
+   setHasPassword(withPassword);
+
+   // Ja tem nome, telefone e (se precisar) senha: entra direto na barbearia, sem pedir nada de novo.
+   const phoneDigits=accountPhone.replace(/\D/g,'');
+   if(metaName&&phoneDigits.length>=10&&(withPassword||!askPassword)){
+    void api<{barbershopId:string}>('/onboarding',undefined,{mode:'join',slug,displayName:String(metaName).trim(),phone:accountPhone})
+     .then(r=>{if(!active)return;sessionStorage.setItem('fio-shop',r.barbershopId);onDone();})
+     .catch(e=>{if(!active)return;if(e instanceof RequestError&&e.code==='SHOP_FULL')setShopFull(true);setAutoJoining(false);});
+    return;
+   }
+   setAutoJoining(false);
+  }).catch(()=>{if(active)setAutoJoining(false);});
   return()=>{active=false;};
  },[]);
  async function submit(e:FormEvent){
@@ -587,6 +603,10 @@ function ClientJoinOnboarding({onDone,slug,requirePassword}:{onDone:()=>void;slu
    setBusy(false);
   }
  }
+ if(autoJoining&&!shopFull)return <div className="auth-page">
+  <ShopIdentity slug={slug}/>
+  <div className="auth-card"><p className="muted" role="status">{t('auth.joiningShop')}</p></div>
+ </div>;
  return <div className="auth-page">
   <ShopIdentity slug={slug}/>
   <div className="auth-card">

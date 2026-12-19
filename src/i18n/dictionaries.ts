@@ -2072,3 +2072,6 @@ Object.assign(en,{
  "public.installUnavailable":"Tap Chrome's 3-dot menu (⋮) at the top and choose \"Install app\" or \"Add to Home screen\". Incognito tabs can't install apps.",
  "app.installUnavailable":"Tap the browser's 3-dot menu (⋮) and choose \"Install app\" or \"Add to Home screen\". Incognito tabs can't install apps."
 });
+
+Object.assign(ptBR,{"auth.joiningShop":"Entrando na sua conta…"});
+Object.assign(en,{"auth.joiningShop":"Signing you in…"});

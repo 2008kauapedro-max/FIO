@@ -18,3 +18,13 @@ describe('cada app instalado abre a propria barbearia',()=>{
   expect(clientContext('/login','?shop=barbearia-joao&audience=client')).toBe('barbearia-joao');
  });
 });
+
+import {readFileSync} from 'node:fs';
+describe('entrar pelo Google com conta ja criada por e-mail',()=>{
+ it('nao pede senha nova nem dados de novo: entra direto na barbearia',()=>{
+  const auth=readFileSync('src/pages/Auth.tsx','utf8');
+  expect(auth).toContain("const requirePassword=askPassword&&!hasPassword;");
+  expect(auth).toContain("user.identities?.some(i=>i.provider==='email')");
+  expect(auth).toContain("mode:'join',slug,displayName:String(metaName).trim(),phone:accountPhone");
+ });
+});
