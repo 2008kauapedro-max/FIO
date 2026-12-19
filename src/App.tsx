@@ -605,13 +605,13 @@ export default function App(){
    <div className="sidebar-brand sidebar-shop-brand">
     <Link to={base} className="sidebar-shop-link" aria-label={t('app.openShop',{name:data.shop.name})}>
      <span className="sidebar-shop-logo">
-      {role==='CLIENT'
-       ?(data.shop.logo_url?<img src={data.shop.logo_url} alt=""/>:<Scissors size={18}/> )
-       :<img className="fio-sidebar-official-logo" src={theme==='dark'?'/FIOlogo/FIObranco.png':'/FIOlogo/FIOpreto.png'} alt="FIO"/>}
+      {data.shop.logo_url
+       ?<img src={data.shop.logo_url} alt=""/>
+       :role==='CLIENT'?<Scissors size={18}/>:<img className="fio-sidebar-official-logo" src={theme==='dark'?'/FIOlogo/FIObranco.png':'/FIOlogo/FIOpreto.png'} alt="FIO"/>}
      </span>
      <span className="sidebar-shop-copy">
-      <strong>{role==='CLIENT'?(data.shop.public_title||data.shop.name):'FIO'}</strong>
-      <small>{role==='CLIENT'?t('role.clientArea'):(data.shop.public_title||data.shop.name)}</small>
+      <strong>{data.shop.public_title||data.shop.name}</strong>
+      <small>{role==='CLIENT'?t('role.clientArea'):t('app.fioManagement')}</small>
      </span>
     </Link>
     <button className="icon-button close-menu" aria-label={t('app.closeNavigation')} onClick={()=>setMenu(false)}><X size={20}/></button>
