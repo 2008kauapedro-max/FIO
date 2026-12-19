@@ -194,6 +194,7 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
  ] as {step:number;title:string;rows:{label:string;value:string;photo?:string;muted?:boolean}[]}[];
  const confirmedCount=reviewSections.filter(x=>confirmed.includes(x.step)).length;
  const allConfirmed=confirmedCount===reviewSections.length;
+ const [showMissing,setShowMissing]=useState(false);
  const editSection=(target:number)=>{setConfirmed(xs=>xs.filter(x=>x!==target));setError('');setNotice('');setStep(target);};
 
  async function saveSetup(id:string,next:number,markComplete:boolean,extra:Record<string,unknown>={}){
@@ -462,22 +463,32 @@ export function OwnerOnboarding({onDone,shopId:initialShopId}:Props){
    {step===5&&<>
     <p className="ob-eyebrow">{t('onboarding.reviewEyebrow')}</p><h1>{t('onboarding.reviewTitle')}</h1><p className="ob-muted">{t('onboarding.reviewCheckDesc')}</p>
     <div className="ob-check-list">
-     {reviewSections.map(section=>{const ok=confirmed.includes(section.step);return <section key={section.step} className={'ob-check'+(ok?' is-ok':'')}>
+     {reviewSections.map(section=>{const ok=confirmed.includes(section.step);return <section key={section.step} data-review-step={section.step} className={'ob-check'+(ok?' is-ok':'')+(showMissing&&!ok?' is-missing':'')}>
       <header><span className="ob-check-number">{ok?<Check size={15}/>:section.step}</span><h2>{section.title}</h2><button type="button" className="ob-check-edit" onClick={()=>editSection(section.step)}>{t('onboarding.reviewEdit')}</button></header>
       <dl>{section.rows.map(row=><div key={row.label} className={row.muted?'is-muted':''}><dt>{row.label}</dt><dd>{row.photo?<img src={row.photo} alt=""/>:null}{row.value}</dd></div>)}</dl>
       <button type="button" className={ok?'ob-check-confirm is-ok':'ob-check-confirm'} aria-pressed={ok} onClick={()=>setConfirmed(xs=>ok?xs.filter(x=>x!==section.step):[...xs,section.step])}>{ok?<><Check size={16}/>{t('onboarding.reviewConfirmed')}</>:t('onboarding.reviewConfirm')}</button>
+      {showMissing&&!ok&&<p className="ob-check-missing">{t('onboarding.reviewMissingHint')}</p>}
      </section>;})}
     </div>
-    {missingRequirements.length?<div className="ob-required"><strong>{t('onboarding.missing')}</strong>{missingRequirements.map(item=><span key={item}>• {item}</span>)}</div>
+    {missingRequirements.length?<div className={'ob-required'+(showMissing?' is-missing':'')} id="ob-required"><strong>{t('onboarding.missing')}</strong>{missingRequirements.map(item=><span key={item}>• {item}</span>)}</div>
      :allConfirmed?<div className="ob-ready"><Check size={17}/><span>{t('onboarding.ready')}</span></div>
-     :<p className="ob-muted ob-small">{t('onboarding.reviewPending',{count:reviewSections.length-confirmedCount})}</p>}
+     :<p className={'ob-small '+(showMissing?'ob-pending-missing':'ob-muted')}>{t('onboarding.reviewPendingList',{list:reviewSections.filter(x=>!confirmed.includes(x.step)).map(x=>x.title).join(', ')})}</p>}
    </>}
    {error&&<p className="ob-error" role="alert">{error}</p>}
   </section>
   <footer className="ob-footer">
    <button type="button" className="ob-secondary" disabled={step===1||busy} onClick={()=>{setError('');setNotice('');setStep(s=>Math.max(1,s-1));}}><ChevronLeft size={17}/>{t('onboarding.back')}</button>
    {step>=2&&step<=4&&<button type="button" className="ob-skip" disabled={busy} onClick={()=>void skipStep()}>{t('onboarding.skip')}</button>}
-   {step<5?<button type="button" className="ob-primary" disabled={!canContinue||busy} onClick={()=>void nextStep()}>{busy?t('onboarding.saving'):t('onboarding.continue')}<ChevronRight size={17}/></button>:<button type="button" className="ob-primary" disabled={busy||missingRequirements.length>0||!allConfirmed} onClick={()=>void activate()}>{busy?t('onboarding.activating'):t('onboarding.activate')}<Check size={17}/></button>}
+   {step<5?<button type="button" className="ob-primary" disabled={!canContinue||busy} onClick={()=>void nextStep()}>{busy?t('onboarding.saving'):t('onboarding.continue')}<ChevronRight size={17}/></button>:<button type="button" className={'ob-primary'+(missingRequirements.length>0||!allConfirmed?' is-waiting':'')} disabled={busy} onClick={()=>{
+    // Falta algo: mostra em vermelho e rola ate o primeiro que falta, em vez de so travar o botao.
+    if(missingRequirements.length>0||!allConfirmed){
+     setShowMissing(true);
+     const first=missingRequirements.length>0?document.getElementById('ob-required'):document.querySelector('.ob-check:not(.is-ok)');
+     first?.scrollIntoView({behavior:'smooth',block:'center'});
+     return;
+    }
+    void activate();
+   }}>{busy?t('onboarding.activating'):t('onboarding.activate')}<Check size={17}/></button>}
   </footer>
  </main>;
 }

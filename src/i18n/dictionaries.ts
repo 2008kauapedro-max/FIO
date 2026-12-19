@@ -2059,3 +2059,6 @@ Object.assign(en,{
  "auth.status.resentText":"Sent again. It may take a few minutes; check spam too.",
  "auth.status.resendFailed":"Couldn't resend right now. Wait a minute and try again."
 });
+
+Object.assign(ptBR,{"onboarding.reviewMissingHint":"Confira esta parte e toque em \"Está certo\".","onboarding.reviewPendingList":"Falta conferir: {{list}}."});
+Object.assign(en,{"onboarding.reviewMissingHint":"Check this part and tap \"Looks right\".","onboarding.reviewPendingList":"Still to check: {{list}}."});

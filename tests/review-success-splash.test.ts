@@ -17,7 +17,9 @@ describe('revisao antes de ativar',()=>{
   expect(ob).toContain("t('onboarding.reviewClosed')");
  });
  it('so ativa com todas as partes conferidas e editar desmarca a parte',()=>{
-  expect(ob).toContain('disabled={busy||missingRequirements.length>0||!allConfirmed}');
+  // Botao nao ativa com algo faltando: mostra em vermelho e rola ate o que falta.
+  expect(ob).toContain('if(missingRequirements.length>0||!allConfirmed){\n     setShowMissing(true);');
+  expect(ob).toContain("' is-missing'");
   expect(ob).toContain('setConfirmed(xs=>xs.filter(x=>x!==target))');
  });
 });
