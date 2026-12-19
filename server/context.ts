@@ -68,6 +68,11 @@ export async function bootstrap(ctx: TenantContext): Promise<Bootstrap> {
  const aiEnabled=planAllows(plan,'assistant')&&(features as {plan:string;ai_enabled:boolean}[]).some(f=>f.plan===plan&&f.ai_enabled);
  const fioSubscription={plan:billing.plan,status:billing.status,starts_at:billing.starts_at,current_period_end:billing.current_period_end,trial_ends_at:billing.trial_ends_at,cancelled_at:billing.cancelled_at,expires_at:billing.expires_at,retained_paid_until:billing.retained_paid_until};
  const brandingShop={...shop,logo_url:shop.logo_url||(shop.logo_asset_path&&process.env.SUPABASE_URL?`${process.env.SUPABASE_URL}/storage/v1/object/public/branding-assets/${shop.logo_asset_path}`:null)};
+ // Cor da barbearia: personalizada ou a da paleta escolhida no cadastro (ex.: dourado).
+ if(!shop.custom_accent){
+  const palette=await db.from('shop_palettes').select('light_accent,dark_accent').eq('palette_key',shop.palette_key??'fio-black').maybeSingle();
+  if(palette.data)(brandingShop as Record<string,unknown>).brand_accent=shop.theme_mode==='light'?palette.data.light_accent:palette.data.dark_accent;
+ }
  const priorityResult=await db.rpc('fio_client_plan_priority_for_shop',{p_shop:shopId});
  dbError(priorityResult.error);
  const clientPlanPriority=Array.isArray(priorityResult.data)?priorityResult.data as string[]:[];

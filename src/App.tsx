@@ -69,13 +69,20 @@ function storageLogo(
  return `${base}/storage/v1/object/public/branding-assets/${encoded}`;
 }
 
-function fioAccentContrast(hex:string){
- const value=hex.replace('#','');
- if(!/^[0-9a-f]{6}$/i.test(value))return '#080808';
- const r=parseInt(value.slice(0,2),16);
- const g=parseInt(value.slice(2,4),16);
- const b=parseInt(value.slice(4,6),16);
- return (r*299+g*587+b*114)/1000<145?'#ffffff':'#080808';
+// Cor legivel: escolhe texto branco ou preto pelo maior contraste e, se nem assim
+// der para ler (ex.: alguns vermelhos), escurece um pouco a cor do botao.
+function hexToRgb(hex:string){const v=hex.replace('#','');if(!/^[0-9a-f]{6}$/i.test(v))return null;return [0,2,4].map(i=>parseInt(v.slice(i,i+2),16));}
+function luminance([r,g,b]:number[]){const f=(c:number)=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4;};return .2126*f(r)+.7152*f(g)+.0722*f(b);}
+function contrastRatio(a:number,b:number){const [hi,lo]=a>b?[a,b]:[b,a];return (hi+.05)/(lo+.05);}
+export function readableAccent(hex:string){
+ let rgb=hexToRgb(hex);if(!rgb)return {bg:'#ffffff',fg:'#080808'};
+ for(let i=0;i<12;i++){
+  const L=luminance(rgb),white=contrastRatio(1,L),black=contrastRatio(0,L);
+  if(white>=4.5)return {bg:'#'+rgb.map(c=>c.toString(16).padStart(2,'0')).join(''),fg:'#ffffff'};
+  if(black>=4.5)return {bg:'#'+rgb.map(c=>c.toString(16).padStart(2,'0')).join(''),fg:'#080808'};
+  rgb=rgb.map(c=>Math.round(c*.88));
+ }
+ return {bg:'#'+rgb.map(c=>c.toString(16).padStart(2,'0')).join(''),fg:'#ffffff'};
 }
 
 function readLoadingBrands():Record<string,LoadingBrand>{
@@ -563,11 +570,12 @@ export default function App(){
   if(item.appointment_id)
    navigate(base+'/agenda?appointment='+encodeURIComponent(item.appointment_id));
  }
- const clientAccent=data.shop.custom_accent||data.shop.accent_color||'#ffffff';
+ const clientAccentPair=readableAccent(data.shop.custom_accent||(data.shop as {brand_accent?:string}).brand_accent||data.shop.accent_color||'#ffffff');
+ const clientAccent=clientAccentPair.bg;
  const clientShellStyle=role==='CLIENT'
   ?({
     '--client-accent':clientAccent,
-    '--client-accent-contrast':fioAccentContrast(clientAccent)
+    '--client-accent-contrast':clientAccentPair.fg
    } as CSSProperties)
   :undefined;
 
@@ -588,6 +596,7 @@ export default function App(){
 
  const toastAccent=
   data.shop.custom_accent||
+  (data.shop as {brand_accent?:string}).brand_accent||
   data.shop.accent_color||
   '#ffffff';
  return <div className={`app-shell ${role==='CLIENT'?'client-shell':''} ${page==='/assistente'?'chat-shell':''}`} style={clientShellStyle}>
