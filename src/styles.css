@@ -6223,3 +6223,20 @@ body:has(.workspace),
 .owner-onboarding{overflow-x:clip!important}
 .owner-onboarding .ob-footer{position:fixed!important;left:0!important;right:0!important;bottom:0!important;margin:0 auto!important;width:min(100%,760px)!important;z-index:30!important}
 .owner-onboarding .ob-content{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+
+/* Nada mais largo que a tela no cadastro e na tela "Tudo pronto" (corte na direita) */
+.ob-success{grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:min(560px,100vw)!important;overflow-x:clip}
+.ob-success>*{max-width:100%;min-width:0}
+.ob-success-card,.ob-success-hero{min-width:0;max-width:100%;box-sizing:border-box}
+.ob-success-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.ob-success-row a,.ob-success-row button{min-width:0;padding-inline:8px;text-align:center;line-height:1.2}
+.ob-success-qr .ob-qr-downloads{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ob-success-link{min-width:0}
+.owner-onboarding .ob-content{width:100%!important;max-width:560px!important;box-sizing:border-box!important;min-width:0!important}
+.owner-onboarding .ob-content>*{max-width:100%;min-width:0}
+.ob-service-list,.ob-service-card{min-width:0;max-width:100%}
+.ob-time-grid,.ob-service-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.ob-upload-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ob-preview{grid-template-columns:auto minmax(0,1fr) auto!important}
+.ob-preview.no-photo{grid-template-columns:minmax(0,1fr) auto!important}
+@media (max-width:520px){.ob-upload-grid{grid-template-columns:minmax(0,1fr)}.ob-day-times{grid-template-columns:minmax(0,1fr)!important}}

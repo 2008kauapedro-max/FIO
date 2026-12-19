@@ -35,3 +35,11 @@ describe('foto do servico',()=>{
   expect(readFileSync('supabase/migrations/20261219020000_foto_servico_permissao.sql','utf8')).toContain('grant insert(image_path), update(image_path) on public.services to authenticated');
  });
 });
+
+describe('telas do cadastro cabem no celular',()=>{
+ it('tela Tudo pronto e grades nao ficam mais largas que a tela',()=>{
+  const css=readFileSync('src/styles.css','utf8');
+  expect(css).toContain('.ob-success{grid-template-columns:minmax(0,1fr)!important');
+  expect(css).toContain('.ob-success-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}');
+ });
+});
