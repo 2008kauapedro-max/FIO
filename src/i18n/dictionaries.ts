@@ -2075,3 +2075,27 @@ Object.assign(en,{
 
 Object.assign(ptBR,{"auth.joiningShop":"Entrando na sua conta…"});
 Object.assign(en,{"auth.joiningShop":"Signing you in…"});
+
+// Inicio do cliente (enxuto)
+Object.assign(ptBR,{
+ "ch.rule":"Cancele até {{hours}}h antes",
+ "ch.ruleNoShow":"{{count}} faltas sem aviso bloqueiam",
+ "ch.noShowShort":"Mais faltas sem aviso bloqueiam agendar pelo app ({{count}} no total).",
+ "ch.confirmTitle":"Você vem {{date}} às {{time}}?",
+ "ch.next":"Seu próximo horário",
+ "ch.none":"Nenhum horário marcado.",
+ "ch.packages":"Pacotes da barbearia",
+ "ch.seeAll":"Ver todos",
+ "ch.cuts":"{{count}} cortes"
+});
+Object.assign(en,{
+ "ch.rule":"Cancel up to {{hours}}h before",
+ "ch.ruleNoShow":"{{count}} no-shows block booking",
+ "ch.noShowShort":"More no-shows block in-app booking ({{count}} total).",
+ "ch.confirmTitle":"Are you coming {{date}} at {{time}}?",
+ "ch.next":"Your next appointment",
+ "ch.none":"No appointments booked.",
+ "ch.packages":"Shop packages",
+ "ch.seeAll":"See all",
+ "ch.cuts":"{{count}} cuts"
+});

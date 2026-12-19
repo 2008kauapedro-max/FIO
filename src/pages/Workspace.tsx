@@ -10,8 +10,8 @@ import {BusinessHoursSettings} from '../components/BusinessHoursSettings';
 import {AgendaMonthCalendar} from '../components/AgendaMonthCalendar';
 import {BookingFlow as BookingModal} from '../components/BookingFlow';
 import { useState,useEffect,useRef,type FormEvent,type CSSProperties } from 'react';
-import { useLocation,useNavigate } from 'react-router-dom';
-import { ArrowUpRight,ArrowLeft,ChevronLeft,ChevronRight,Plus,Scissors,Clock3,Users,CalendarDays,Check,Search,Copy,SlidersHorizontal,MessageCircle,Star,Link as LinkIcon,Download,X,Share2,SquarePlus,UserRound,Store,ShieldCheck,KeyRound,LogOut,Palette,Eye,EyeOff,Info,Crown,CircleHelp,FileText,Shield,MessageSquareText,Bug,Send,ImagePlus,RefreshCw,Languages,Bell } from 'lucide-react';
+import { Link,useLocation,useNavigate } from 'react-router-dom';
+import { ArrowUpRight,ArrowLeft,ChevronLeft,ChevronRight,Plus,Scissors,Clock3,Users,CalendarDays,Check,Search,Copy,SlidersHorizontal,MessageCircle,Star,Link as LinkIcon,Download,X,Share2,SquarePlus,UserRound,Store,ShieldCheck,KeyRound,LogOut,Palette,Eye,EyeOff,Info,Crown,CircleHelp,FileText,Shield,MessageSquareText,Bug,Send,ImagePlus,RefreshCw,Languages,Bell,Repeat } from 'lucide-react';
 import type { Bootstrap,Appointment,Service } from '../../shared/domain';
 import { money } from '../../shared/domain';
 import { fioPlanPublicName } from '../../shared/fio-plans';
@@ -677,106 +677,58 @@ function ClientAgenda(p:WorkspaceProps){
 
  return <>
 
-  <PageTitle
-   eyebrow={t('clientAgenda.eyebrow')}
-   title={t('clientAgenda.title')}
-   description={t('clientAgenda.desc')}
-   action={
-    <button
-     className="primary"
-     onClick={()=>setBooking(true)}
-    >
-     <Plus size={18}/>
-     {t('clientAgenda.book')}
-    </button>
-   }
-  />
+  {/* Inicio do cliente: agendar primeiro, regra visivel, proximo horario e pacotes. */}
+  <section className="ch-hero">
+   <button className="primary ch-book" onClick={()=>setBooking(true)}>
+    <Plus size={20}/>{t('clientAgenda.book')}
+   </button>
+   <p className="ch-rule"><Info size={15}/><span>{t('ch.rule',{hours:cancelHours})}{noShowLimit>0?' · '+t('ch.ruleNoShow',{count:noShowLimit}):''}</span></p>
+  </section>
+
+  {lastNoShow&&noShowLimit>0&&
+   <p className="ch-alert" role="status"><strong>{t('commit.noShowTitle')}</strong> {t('ch.noShowShort',{count:noShowLimit})}</p>
+  }
 
   {needsConfirm&&
-   <section className="client-confirm-banner" role="alert">
-    <div>
-     <span className="eyebrow">{t('commit.confirmEyebrow')}</span>
-     <strong>{t('commit.confirmTitle',{date:formatDate(needsConfirm.starts_at,{timeZone:zone,weekday:'long',day:'2-digit',month:'2-digit'}),time:formatTime(needsConfirm.starts_at,{timeZone:zone})})}</strong>
-     <small>{t('commit.confirmDesc',{hours:cancelHours})}</small>
-    </div>
-    <div className="client-confirm-actions">
+   <section className="ch-confirm" role="alert">
+    <strong>{t('ch.confirmTitle',{date:formatDate(needsConfirm.starts_at,{timeZone:zone,weekday:'short',day:'2-digit',month:'2-digit'}),time:formatTime(needsConfirm.starts_at,{timeZone:zone})})}</strong>
+    <div className="ch-confirm-actions">
      <button className="primary" disabled={busy} onClick={()=>void confirmPresence(needsConfirm)}>{t('commit.confirmButton')}</button>
      <button className="secondary" disabled={busy} onClick={()=>setSelected(needsConfirm)}>{t('commit.cantGo')}</button>
     </div>
    </section>
   }
 
-  {lastNoShow&&noShowLimit>0&&
-   <section className="client-noshow-warning" role="status">
-    <strong>{t('commit.noShowTitle')}</strong>
-    <small>{t('commit.noShowDesc',{date:formatDate(lastNoShow.starts_at,{timeZone:zone,day:'2-digit',month:'2-digit'}),count:noShowLimit})}</small>
-   </section>
-  }
-
-  {lastCompleted&&!upcoming.length&&
-   <button className="client-repeat-card" onClick={()=>setRepeatOf(lastCompleted)}>
-    <span className="eyebrow">{t('commit.repeatEyebrow')}</span>
-    <strong>{t('commit.repeatTitle')}</strong>
-    <small>{data.services.find(s=>s.id===lastCompleted.service_id)?.name} · {data.team.find(m=>m.user_id===lastCompleted.barber_id)?.display_name??t('ws.professional')}</small>
-   </button>
-  }
-
-  {latestNotice&&
-   <section className="client-agenda-notice">
-
-    <span className="client-agenda-notice-icon">
-     <Info size={17}/>
-    </span>
-
-    <div>
-     <strong>{latestNotice.body}</strong>
-     <small>
-      {formatDate(latestNotice.created_at,{timeZone:zone,dateStyle:'short',timeStyle:'short'})}
-     </small>
-    </div>
-
-   </section>
-  }
-
-  <section className="client-agenda-panel">
-
-   <div className="client-agenda-heading">
-
-    <div>
-     <span className="eyebrow">{t('clientAgenda.upcoming')}</span>
-     <h2>{t('clientAgenda.marked')}</h2>
-    </div>
-
-    <span className="muted">
-     {t('clientAgenda.count',{count:upcoming.length,suffix:upcoming.length===1?'':'s'})}
-    </span>
-
-   </div>
-
+  <section className="ch-block">
+   <h2 className="ch-title">{t('ch.next')}</h2>
    {upcoming.length?
-
     <div className="client-agenda-list">
-
-     {upcoming.map(a=>
-      <ClientAppointmentRow
-       key={a.id}
-       appointment={a}
-       data={data}
-       onClick={()=>setSelected(a)}
-      />
-     )}
-
+     {upcoming.map(a=><ClientAppointmentRow key={a.id} appointment={a} data={data} onClick={()=>setSelected(a)}/>)}
     </div>
-
-    :
-
-    <Empty title={t('clientAgenda.none')}>{t('clientAgenda.noneDesc')}</Empty>
-
-   }
-
-   <p className="client-rules-note">{t('commit.rulesNote',{hours:cancelHours})}{noShowLimit>0?' '+t('commit.rulesNoShow',{count:noShowLimit}):''}</p>
-
+    :lastCompleted?
+     <button className="ch-repeat" onClick={()=>setRepeatOf(lastCompleted)}>
+      <Repeat size={18}/>
+      <span><strong>{t('commit.repeatTitle')}</strong><small>{data.services.find(s=>s.id===lastCompleted.service_id)?.name} · {data.team.find(m=>m.user_id===lastCompleted.barber_id)?.display_name??t('ws.professional')}</small></span>
+     </button>
+     :<p className="ch-empty">{t('ch.none')}</p>}
   </section>
+
+  {data.subscriptionPlans.some(x=>x.active)&&
+   <section className="ch-block">
+    <div className="ch-title-row"><h2 className="ch-title">{t('ch.packages')}</h2><Link to={`${p.base}/assinaturas`}>{t('ch.seeAll')}</Link></div>
+    <div className="ch-packages">
+     {data.subscriptionPlans.filter(x=>x.active).slice(0,6).map(plan=>
+      <Link key={plan.id} className="ch-package" to={`${p.base}/assinaturas`}>
+       <strong>{plan.name}</strong>
+       <span>{t('ch.cuts',{count:plan.cuts})}</span>
+       <b>{formatCurrency(plan.price_cents/100)}</b>
+      </Link>
+     )}
+    </div>
+   </section>
+  }
+
+  {latestNotice&&<p className="ch-notice"><Info size={14}/>{latestNotice.body}</p>}
 
   {recentChanges.length>0&&
 

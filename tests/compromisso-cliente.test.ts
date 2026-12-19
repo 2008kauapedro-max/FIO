@@ -82,9 +82,12 @@ describe('telas',()=>{
  });
  it('cliente ve confirmar presenca, aviso de falta e repetir corte',()=>{
   const ws=readFileSync('src/pages/Workspace.tsx','utf8');
-  expect(ws).toContain('className="client-confirm-banner"');
-  expect(ws).toContain('className="client-noshow-warning"');
-  expect(ws).toContain('className="client-repeat-card"');
+  expect(ws).toContain('className="ch-confirm"');
+  expect(ws).toContain('className="ch-alert"');
+  expect(ws).toContain('className="ch-repeat"');
+  // Agendar e a primeira coisa da tela, e a regra fica logo abaixo, em destaque.
+  expect(ws).toContain('className="primary ch-book"');
+  expect(ws).toContain('className="ch-rule"');
   expect(ws).toContain("{section==='rules'&&owner&&<BookingRulesSettings {...p}/>}");
  });
 });
