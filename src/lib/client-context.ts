@@ -10,17 +10,20 @@ function validShop(value:string|null){
  return Boolean(value&&/^[a-z0-9-]{3,60}$/.test(value)); // nosemgrep
 }
 
+// Cada app instalado (PWA) tem a propria janela: a memoria da janela (sessionStorage)
+// vem primeiro. A memoria compartilhada (localStorage) e so para quando a janela e nova,
+// senao o app da Barbearia PK poderia abrir mostrando a Barbearia do Joao.
 function storedClientShop(){
  try{
-  if(typeof localStorage!=='undefined'){
-   const value=localStorage.getItem(contextKey);
+  if(typeof sessionStorage!=='undefined'){
+   const value=sessionStorage.getItem(contextKey);
    if(validShop(value))return value!;
   }
  }catch{}
 
  try{
-  if(typeof sessionStorage!=='undefined'){
-   const value=sessionStorage.getItem(contextKey);
+  if(typeof localStorage!=='undefined'){
+   const value=localStorage.getItem(contextKey);
    if(validShop(value))return value!;
   }
  }catch{}
