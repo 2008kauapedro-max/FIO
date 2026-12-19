@@ -137,10 +137,18 @@ export function createApp(authenticator: Authenticator=authenticate) {
   }
 
   const db=serviceDb();
-
+  // Cada parte roda separada: se uma falhar, a outra continua, e o motivo fica no log.
+  const run=async<T>(name:string,fn:()=>Promise<T>)=>{
+   try{return await fn();}
+   catch(e){
+    const err=e as {code?:string;message?:string};
+    console.error(`push_dispatch_failed ${name}: ${err.code??''} ${String(err.message??e).slice(0,300)}`);
+    return {error:err.code??'FAILED'};
+   }
+  };
   const [platform,appointments]=await Promise.all([
-   dispatchPlatformPush(db),
-   dispatchAppointmentPush(db)
+   run('platform',()=>dispatchPlatformPush(db)),
+   run('appointments',()=>dispatchAppointmentPush(db))
   ]);
 
   res.json({

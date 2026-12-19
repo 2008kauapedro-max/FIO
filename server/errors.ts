@@ -29,6 +29,7 @@ const errors: Record<string, [number, string]> = {
 };
 export function dbError(error: { message: string; code?: string } | null) {
  if (!error) return;
+ if(error.code&&!['23505','42501'].includes(error.code))console.error(`db_error ${error.code}: ${String(error.message).slice(0,300)}`);
  for (const [code,[status,message]] of Object.entries(errors)) if (error.message.includes(code)) throw new ApiError(status,code,message);
  if(error.code==='23505') throw new ApiError(409,'DUPLICATE','Este registro já existe. Confira os dados e tente novamente.');
  if(error.code==='42501') throw new ApiError(403,'FORBIDDEN','Você não tem permissão para esta ação.');
