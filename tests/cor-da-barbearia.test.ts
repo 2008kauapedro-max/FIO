@@ -23,3 +23,12 @@ describe('servicos do cliente',()=>{
   expect(readFileSync('src/App.tsx','utf8')).toContain("role==='CLIENT'?<ClientServices {...props}/>:<Services {...props}/>");
  });
 });
+
+describe('profissionais do cliente',()=>{
+ it('quem mais te atendeu primeiro e perfil com fotos e avaliacoes',()=>{
+  const ws=readFileSync('src/pages/Workspace.tsx','utf8');
+  expect(ws).toContain('export function ClientTeam(p:WorkspaceProps)');
+  expect(ws).toContain('cutsWith(b.user_id)-cutsWith(a.user_id)');
+  expect(ws).toContain('presetBarber={bookWith}');
+ });
+});

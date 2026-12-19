@@ -12,7 +12,7 @@ import {BookingFlow as BookingModal} from '../components/BookingFlow';
 import { useState,useEffect,useRef,type FormEvent,type CSSProperties } from 'react';
 import { Link,useLocation,useNavigate } from 'react-router-dom';
 import { ArrowUpRight,ArrowLeft,ChevronLeft,ChevronRight,Plus,Scissors,Clock3,Users,CalendarDays,Check,Search,Copy,SlidersHorizontal,MessageCircle,Star,Link as LinkIcon,Download,X,Share2,SquarePlus,UserRound,Store,ShieldCheck,KeyRound,LogOut,Palette,Eye,EyeOff,Info,Crown,CircleHelp,FileText,Shield,MessageSquareText,Bug,Send,ImagePlus,RefreshCw,Languages,Bell,Repeat } from 'lucide-react';
-import type { Bootstrap,Appointment,Service } from '../../shared/domain';
+import type { Bootstrap,Appointment,Membership,Service } from '../../shared/domain';
 import { money } from '../../shared/domain';
 import { fioPlanPublicName } from '../../shared/fio-plans';
 import { historyToCsv,type HistoryAppointment } from '../lib/appointment-history';
@@ -2288,5 +2288,80 @@ export function ClientServices(p:WorkspaceProps){
   </div>}
 
   {bookService&&<BookingModal {...p} presetService={bookService} onClose={()=>setBookService(null)}/>}
+ </>;
+}
+
+// Profissionais para o cliente: quem mais te atendeu primeiro, nota media e perfil
+// estilo Instagram (fotos do feed em grade e avaliacoes), com "Agendar com ele".
+export function ClientTeam(p:WorkspaceProps){
+ const {t,formatDate}=useI18n();
+ const {data}=p,zone=data.shop.timezone;
+ const solo=data.shop.operation_mode==='SOLO';
+ const pros=data.team.filter(m=>m.active&&(m.role==='BARBER'||m.role==='OWNER'));
+ const cutsWith=(id:string)=>data.appointments.filter(a=>a.barber_id===id&&a.status==='completed').length;
+ const ratingOf=(id:string)=>{const r=data.reviews.filter(x=>x.barber_id===id);return r.length?{avg:r.reduce((n,x)=>n+x.rating,0)/r.length,count:r.length}:null;};
+ const sorted=[...pros].sort((a,b)=>cutsWith(b.user_id)-cutsWith(a.user_id)||a.display_name.localeCompare(b.display_name));
+ const [open,setOpen]=useState<Membership|null>(null);
+ const [tab,setTab]=useState<'photos'|'reviews'>('photos');
+ const [urls,setUrls]=useState<Record<string,string>>({});
+ const [bookWith,setBookWith]=useState<string|null>(null);
+ const initials=(n:string)=>n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ const shortName=(n:string)=>{const parts=n.trim().split(/\s+/);return parts.length>2?`${parts[0]} ${parts[parts.length-1]}`:n;};
+ const posts=open?data.posts.filter(x=>x.author_id===open.user_id):[];
+
+ useEffect(()=>{
+  if(!open||!supabase||p.demo)return;
+  let alive=true;
+  const storage=supabase.storage;
+  void Promise.all(posts.filter(x=>!urls[x.id]).map(async x=>{const {data:signed}=await storage.from('feed-posts').createSignedUrl(x.image_path,3600);return [x.id,signed?.signedUrl] as const;}))
+   .then(rows=>{if(alive)setUrls(u=>({...u,...Object.fromEntries(rows.filter(r=>r[1]))}));});
+  return()=>{alive=false;};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[open?.user_id]);
+
+ return <>
+  <div className="ct-list">
+   {sorted.map(m=>{const cuts=cutsWith(m.user_id),rating=ratingOf(m.user_id);return <button key={m.user_id} type="button" className="ct-card" onClick={()=>{setOpen(m);setTab('photos');}}>
+    <span className="ct-avatar">{m.avatar_url?<img src={m.avatar_url} alt=""/>:initials(m.display_name)}</span>
+    <span className="ct-info">
+     <strong>{shortName(m.display_name)}</strong>
+     <small>{rating?<><Star size={13}/>{rating.avg.toFixed(1)} · </>:null}{cuts>0?t('ct.cutsWithYou',{count:cuts}):(m.role==='OWNER'&&!solo?t('ct.owner'):t('ct.professional'))}</small>
+    </span>
+    {cuts>0&&<span className="ct-badge">{cuts}</span>}
+    <ChevronRight size={18} className="ct-chevron"/>
+   </button>;})}
+  </div>
+
+  {open&&<div className="cs-sheet-backdrop" onClick={()=>setOpen(null)}>
+   <div className="cs-sheet ct-profile" role="dialog" aria-modal="true" aria-labelledby="ct-name" onClick={e=>e.stopPropagation()}>
+    <span className="cs-sheet-grip"/>
+    <div className="ct-head">
+     <span className="ct-avatar is-big">{open.avatar_url?<img src={open.avatar_url} alt=""/>:initials(open.display_name)}</span>
+     <div className="ct-stats">
+      <div><b>{cutsWith(open.user_id)}</b><small>{t('ct.statCuts')}</small></div>
+      <div><b>{ratingOf(open.user_id)?.avg.toFixed(1)??'–'}</b><small>{t('ct.statRating')}</small></div>
+      <div><b>{posts.length}</b><small>{t('ct.statPhotos')}</small></div>
+     </div>
+    </div>
+    <h2 id="ct-name" className="ct-name">{open.display_name}</h2>
+    <button className="primary ct-book" onClick={()=>{setBookWith(open.user_id);setOpen(null);}}><CalendarDays size={17}/>{t('ct.bookWith',{name:shortName(open.display_name).split(' ')[0]})}</button>
+    <div className="ct-tabs" role="tablist">
+     <button role="tab" aria-selected={tab==='photos'} className={tab==='photos'?'is-active':''} onClick={()=>setTab('photos')}>{t('ct.photos')}</button>
+     <button role="tab" aria-selected={tab==='reviews'} className={tab==='reviews'?'is-active':''} onClick={()=>setTab('reviews')}>{t('ct.reviews')}</button>
+    </div>
+    <div className="ct-pages">
+     <div className="ct-track" style={{transform:tab==='photos'?'translateX(0)':'translateX(-50%)'}}>
+      <div className="ct-page">
+       {posts.length?<div className="ct-grid">{posts.map(x=><span key={x.id} className="ct-shot">{urls[x.id]?<img src={urls[x.id]} alt={x.caption} loading="lazy"/>:null}</span>)}</div>:<p className="ch-empty">{t('ct.noPhotos')}</p>}
+      </div>
+      <div className="ct-page">
+       {data.reviews.filter(r=>r.barber_id===open.user_id).length?<ul className="ct-reviews">{data.reviews.filter(r=>r.barber_id===open.user_id).slice(0,30).map(r=><li key={r.id}><span className="ct-stars">{'★'.repeat(r.rating)}{'☆'.repeat(Math.max(0,5-r.rating))}</span>{r.comment&&<p>{r.comment}</p>}<small>{formatDate(r.created_at,{timeZone:zone,day:'2-digit',month:'2-digit',year:'numeric'})}</small></li>)}</ul>:<p className="ch-empty">{t('ct.noReviews')}</p>}
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>}
+
+  {bookWith&&<BookingModal {...p} presetBarber={bookWith} onClose={()=>setBookWith(null)}/>}
  </>;
 }

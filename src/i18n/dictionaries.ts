@@ -2103,3 +2103,7 @@ Object.assign(en,{
 // Servicos do cliente
 Object.assign(ptBR,{"cs.search":"Buscar serviço…","cs.clear":"Limpar busca","cs.minutes":"{{count}} min","cs.noResults":"Nenhum serviço encontrado.","cs.book":"Agendar este serviço","cs.back":"Voltar"});
 Object.assign(en,{"cs.search":"Search services…","cs.clear":"Clear search","cs.minutes":"{{count}} min","cs.noResults":"No services found.","cs.book":"Book this service","cs.back":"Back"});
+
+// Profissionais (cliente)
+Object.assign(ptBR,{"ct.cutsWithYou":"{{count}} cortes com você","ct.owner":"Responsável","ct.professional":"Profissional","ct.statCuts":"com você","ct.statRating":"nota","ct.statPhotos":"fotos","ct.bookWith":"Agendar com {{name}}","ct.photos":"Fotos","ct.reviews":"Avaliações","ct.noPhotos":"Ainda sem fotos de cortes.","ct.noReviews":"Ainda sem avaliações."});
+Object.assign(en,{"ct.cutsWithYou":"{{count}} cuts with you","ct.owner":"Owner","ct.professional":"Professional","ct.statCuts":"with you","ct.statRating":"rating","ct.statPhotos":"photos","ct.bookWith":"Book with {{name}}","ct.photos":"Photos","ct.reviews":"Reviews","ct.noPhotos":"No cut photos yet.","ct.noReviews":"No reviews yet."});

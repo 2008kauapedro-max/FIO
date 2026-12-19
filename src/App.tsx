@@ -14,7 +14,7 @@ import { roleHome } from '../shared/domain';
 import { api,supabase } from './lib/api';
 import { AuthPage,EmailConfirmationPage,Onboarding } from './pages/Auth';
 import {GoogleAccountSetup} from './components/GoogleAccountSetup';
-import { Agenda,ClientServices,Customers,Dashboard,Services,Settings as SettingsPage,Subscriptions,Team,type WorkspaceProps } from './pages/Workspace';
+import { Agenda,ClientServices,ClientTeam,Customers,Dashboard,Services,Settings as SettingsPage,Subscriptions,Team,type WorkspaceProps } from './pages/Workspace';
 import { FioSupport } from './pages/FioSupport';
 import { AssistantChat } from './components/AssistantChat';
 import { Feed } from './pages/Feed';
@@ -533,7 +533,7 @@ export default function App(){
   case '/agenda':content=<Agenda {...props}/>;break;
   case '/clientes':content=<Customers {...props}/>;break;
   case '/equipe':content=<Team {...props}/>;break;
-   case '/profissionais':content=<Team {...props}/>;break;
+   case '/profissionais':content=role==='CLIENT'?<ClientTeam {...props}/>:<Team {...props}/>;break;
   case '/servicos':content=role==='CLIENT'?<ClientServices {...props}/>:<Services {...props}/>;break;
   case '/assinaturas':content=<Subscriptions {...props}/>;break;
   case '/plano-fio':content=isAndroidApp()?<AndroidPlanNotice plan={data.plan}/>:<FioPlans {...props}/>;break;

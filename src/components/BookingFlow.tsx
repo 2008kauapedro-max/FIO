@@ -8,14 +8,14 @@ import {api} from '../lib/api';
 import {Field,Modal} from './ui';
 import {BookingCalendar} from './BookingCalendar';
 
-export function BookingFlow(p:WorkspaceProps&{onClose:()=>void;appointment?:Appointment;repeatOf?:Appointment;presetService?:string}){
+export function BookingFlow(p:WorkspaceProps&{onClose:()=>void;appointment?:Appointment;repeatOf?:Appointment;presetService?:string;presetBarber?:string}){
  const {t,formatDate,formatTime,formatCurrency}=useI18n();
  const {data,appointment:a}=p,zone=data.shop.timezone;
  const services=data.services.filter(s=>s.active),solo=data.shop.operation_mode==='SOLO',role=data.membership.role,isClient=role==='CLIENT',barbers=data.team.filter(t=>t.active&&(t.role==='BARBER'||(solo&&t.role==='OWNER'))&&(role!=='BARBER'||t.user_id===data.membership.user_id));
  const lockedProvider=role==='BARBER';
  const repeat=!a&&p.repeatOf&&data.team.some(m=>m.user_id===p.repeatOf?.barber_id&&m.active)&&services.some(s=>s.id===p.repeatOf?.service_id)?p.repeatOf:undefined;
- const defaultBarber=a?.barber_id??repeat?.barber_id??(role==='BARBER'?data.membership.user_id:barbers.length===1?(barbers[0]?.user_id??'any'):'any');
- const firstStep=lockedProvider?1:0;
+ const defaultBarber=a?.barber_id??repeat?.barber_id??(p.presetBarber&&barbers.some(b=>b.user_id===p.presetBarber)?p.presetBarber:undefined)??(role==='BARBER'?data.membership.user_id:barbers.length===1?(barbers[0]?.user_id??'any'):'any');
+ const firstStep=lockedProvider||(p.presetBarber&&barbers.some(b=>b.user_id===p.presetBarber))?1:0;
  const [step,setStep]=useState(a||repeat?2:firstStep),[barber,setBarber]=useState(defaultBarber);
  const [service,setService]=useState(a?.service_id??repeat?.service_id??(p.presetService&&services.some(s=>s.id===p.presetService)?p.presetService:undefined)??services[0]?.id??''),[client,setClient]=useState(a?.client_id??data.customers.find(c=>c.user_id===data.membership.user_id)?.id??data.customers[0]?.id??'');
  const [date,setDate]=useState(dayKey(new Date().toISOString(),zone)),[slot,setSlot]=useState(''),[slots,setSlots]=useState<string[]>([]),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0),[useSubscription,setUseSubscription]=useState(false),[committed,setCommitted]=useState(false);
