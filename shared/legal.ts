@@ -1,4 +1,4 @@
-import {companyLine} from './company';
+import {companyLine} from './company.js';
 export type LegalSection={
  title:string;
  paragraphs?:string[];
