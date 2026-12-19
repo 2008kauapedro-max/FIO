@@ -2246,3 +2246,47 @@ export function Settings(p:WorkspaceProps){
   </section>}
  </>;
 }
+
+// Servicos para o cliente: busca, cartoes iguais (foto ou icone na cor da barbearia),
+// com foto primeiro, e detalhe que abre de baixo com "Agendar este servico".
+export function ClientServices(p:WorkspaceProps){
+ const {t,formatCurrency}=useI18n();
+ const {data}=p;
+ const [query,setQuery]=useState('');
+ const [open,setOpen]=useState<Service|null>(null);
+ const [bookService,setBookService]=useState<string|null>(null);
+ const normalize=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const list=data.services
+  .filter(s=>s.active)
+  .filter(s=>!query.trim()||normalize(`${s.name} ${s.description??''}`).includes(normalize(query.trim())))
+  .sort((a,b)=>Number(Boolean(b.image_path))-Number(Boolean(a.image_path))||a.name.localeCompare(b.name));
+ const minutes=(m:number)=>t('cs.minutes',{count:m});
+ return <>
+  <div className="cs-search">
+   <Search size={18}/>
+   <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('cs.search')} aria-label={t('cs.search')}/>
+   {query&&<button type="button" aria-label={t('cs.clear')} onClick={()=>setQuery('')}><X size={16}/></button>}
+  </div>
+  {list.length?<div className="cs-list">
+   {list.map(s=><button key={s.id} type="button" className="cs-card" onClick={()=>setOpen(s)}>
+    <span className={'cs-thumb'+(s.image_path?'':' is-empty')}>{s.image_path?<img src={serviceImageUrl(s.image_path)} alt="" loading="lazy"/>:<Scissors size={22}/>}</span>
+    <span className="cs-info"><strong>{s.name}</strong><small><Clock3 size={13}/>{minutes(s.duration_minutes)}</small></span>
+    <span className="cs-price">{formatCurrency(s.price_cents/100)}<ChevronRight size={16}/></span>
+   </button>)}
+  </div>:<p className="ch-empty">{t('cs.noResults')}</p>}
+
+  {open&&<div className="cs-sheet-backdrop" onClick={()=>setOpen(null)}>
+   <div className="cs-sheet" role="dialog" aria-modal="true" aria-labelledby="cs-sheet-title" onClick={e=>e.stopPropagation()}>
+    <span className="cs-sheet-grip"/>
+    {open.image_path?<img className="cs-sheet-photo" src={serviceImageUrl(open.image_path)} alt=""/>:<span className="cs-sheet-icon"><Scissors size={30}/></span>}
+    <h2 id="cs-sheet-title">{open.name}</h2>
+    <p className="cs-sheet-meta"><span><Clock3 size={15}/>{minutes(open.duration_minutes)}</span><b>{formatCurrency(open.price_cents/100)}</b></p>
+    {open.description&&<p className="cs-sheet-desc">{open.description}</p>}
+    <button className="primary cs-sheet-book" onClick={()=>{setBookService(open.id);setOpen(null);}}><CalendarDays size={18}/>{t('cs.book')}</button>
+    <button className="secondary cs-sheet-close" onClick={()=>setOpen(null)}>{t('cs.back')}</button>
+   </div>
+  </div>}
+
+  {bookService&&<BookingModal {...p} presetService={bookService} onClose={()=>setBookService(null)}/>}
+ </>;
+}

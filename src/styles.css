@@ -6265,3 +6265,34 @@ body:has(.workspace),
 .ch-package span{font-size:.82rem;opacity:.65}
 .ch-package b{font-size:1.05rem;margin-top:4px}
 .ch-notice{display:flex;align-items:center;gap:7px;margin:0 0 16px;font-size:.82rem;opacity:.7}
+
+/* ===== Servicos do cliente ===== */
+.cs-search{display:flex;align-items:center;gap:10px;margin:4px 0 14px;padding:0 14px;min-height:48px;border-radius:14px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08)}
+.cs-search input{flex:1;min-width:0;border:0!important;background:transparent!important;color:inherit;font:inherit;font-size:1rem;outline:none;box-shadow:none!important;padding:0!important;min-height:auto!important}
+.cs-search button{border:0;background:transparent;color:inherit;opacity:.6;display:grid;place-items:center}
+.cs-list{display:grid;gap:10px}
+.cs-card{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:10px 14px 10px 10px;border-radius:16px;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.06);color:inherit;text-align:left;transition:transform .15s ease,border-color .15s ease}
+.cs-card:active{transform:scale(.985)}
+.cs-thumb{width:64px;height:64px;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.cs-thumb img{width:100%;height:100%;object-fit:cover}
+.cs-thumb.is-empty{background:color-mix(in srgb,var(--client-accent,#d4a64f) 18%,transparent);color:var(--client-accent,#d4a64f)}
+.cs-info{display:grid;gap:4px;min-width:0}
+.cs-info strong{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-info small{display:flex;align-items:center;gap:5px;opacity:.65;font-size:.84rem}
+.cs-price{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap}
+.cs-price svg{opacity:.45}
+.cs-sheet-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:csFade .2s ease}
+.cs-sheet{width:min(100%,520px);max-height:88dvh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--panel,#111);color:inherit;display:grid;gap:12px;animation:csUp .28s cubic-bezier(.2,.8,.2,1)}
+:root[data-theme='light'] .cs-sheet{background:#fff}
+.cs-sheet-grip{justify-self:center;width:44px;height:5px;border-radius:5px;background:rgba(127,127,127,.4);margin-bottom:4px}
+.cs-sheet-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+.cs-sheet-icon{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--client-accent,#d4a64f) 18%,transparent);color:var(--client-accent,#d4a64f)}
+.cs-sheet h2{margin:0;font-size:1.4rem}
+.cs-sheet-meta{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cs-sheet-meta span{display:flex;align-items:center;gap:6px;opacity:.7}
+.cs-sheet-meta b{font-size:1.25rem}
+.cs-sheet-desc{margin:0;line-height:1.5;opacity:.85;white-space:pre-line}
+.cs-sheet-book{min-height:52px;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.cs-sheet-close{min-height:46px}
+@keyframes csUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes csFade{from{opacity:0}to{opacity:1}}

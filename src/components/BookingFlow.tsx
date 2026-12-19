@@ -8,7 +8,7 @@ import {api} from '../lib/api';
 import {Field,Modal} from './ui';
 import {BookingCalendar} from './BookingCalendar';
 
-export function BookingFlow(p:WorkspaceProps&{onClose:()=>void;appointment?:Appointment;repeatOf?:Appointment}){
+export function BookingFlow(p:WorkspaceProps&{onClose:()=>void;appointment?:Appointment;repeatOf?:Appointment;presetService?:string}){
  const {t,formatDate,formatTime,formatCurrency}=useI18n();
  const {data,appointment:a}=p,zone=data.shop.timezone;
  const services=data.services.filter(s=>s.active),solo=data.shop.operation_mode==='SOLO',role=data.membership.role,isClient=role==='CLIENT',barbers=data.team.filter(t=>t.active&&(t.role==='BARBER'||(solo&&t.role==='OWNER'))&&(role!=='BARBER'||t.user_id===data.membership.user_id));
@@ -17,7 +17,7 @@ export function BookingFlow(p:WorkspaceProps&{onClose:()=>void;appointment?:Appo
  const defaultBarber=a?.barber_id??repeat?.barber_id??(role==='BARBER'?data.membership.user_id:barbers.length===1?(barbers[0]?.user_id??'any'):'any');
  const firstStep=lockedProvider?1:0;
  const [step,setStep]=useState(a||repeat?2:firstStep),[barber,setBarber]=useState(defaultBarber);
- const [service,setService]=useState(a?.service_id??repeat?.service_id??services[0]?.id??''),[client,setClient]=useState(a?.client_id??data.customers.find(c=>c.user_id===data.membership.user_id)?.id??data.customers[0]?.id??'');
+ const [service,setService]=useState(a?.service_id??repeat?.service_id??(p.presetService&&services.some(s=>s.id===p.presetService)?p.presetService:undefined)??services[0]?.id??''),[client,setClient]=useState(a?.client_id??data.customers.find(c=>c.user_id===data.membership.user_id)?.id??data.customers[0]?.id??'');
  const [date,setDate]=useState(dayKey(new Date().toISOString(),zone)),[slot,setSlot]=useState(''),[slots,setSlots]=useState<string[]>([]),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0),[useSubscription,setUseSubscription]=useState(false),[committed,setCommitted]=useState(false);
  const cancelHours=data.shop.booking_cancel_hours??2,noShowLimit=data.shop.no_show_limit??2;
  const svc=services.find(s=>s.id===service),sub=data.subscriptions.find(s=>(!s.client_id||s.client_id===client)&&s.status==='active'&&new Date(s.expires_at)>new Date(slot||Date.now())&&s.remaining_cuts>0);

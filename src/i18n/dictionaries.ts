@@ -2099,3 +2099,7 @@ Object.assign(en,{
  "ch.seeAll":"See all",
  "ch.cuts":"{{count}} cuts"
 });
+
+// Servicos do cliente
+Object.assign(ptBR,{"cs.search":"Buscar serviço…","cs.clear":"Limpar busca","cs.minutes":"{{count}} min","cs.noResults":"Nenhum serviço encontrado.","cs.book":"Agendar este serviço","cs.back":"Voltar"});
+Object.assign(en,{"cs.search":"Search services…","cs.clear":"Clear search","cs.minutes":"{{count}} min","cs.noResults":"No services found.","cs.book":"Book this service","cs.back":"Back"});

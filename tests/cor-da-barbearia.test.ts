@@ -13,3 +13,13 @@ describe('cor da barbearia no app do cliente',()=>{
   expect(app).toContain('if(white>=4.5)');
  });
 });
+
+describe('servicos do cliente',()=>{
+ it('busca, foto primeiro e detalhe com agendar',()=>{
+  const ws=readFileSync('src/pages/Workspace.tsx','utf8');
+  expect(ws).toContain('export function ClientServices(p:WorkspaceProps)');
+  expect(ws).toContain('Number(Boolean(b.image_path))-Number(Boolean(a.image_path))');
+  expect(ws).toContain("presetService={bookService}");
+  expect(readFileSync('src/App.tsx','utf8')).toContain("role==='CLIENT'?<ClientServices {...props}/>:<Services {...props}/>");
+ });
+});
