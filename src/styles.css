@@ -6198,3 +6198,17 @@ body:has(.workspace),
 .auth-tabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:inherit;font-weight:700;opacity:.65}
 .auth-tabs button.is-active{background:#f4f4f2;color:#111;opacity:1}
 .auth-hint-action{margin:-4px 0 12px;min-height:44px}
+
+/* Revisar antes de publicar: tudo empilhado, sem estourar a tela no celular */
+.owner-onboarding .ob-check-list{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important}
+.owner-onboarding .ob-check{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:16px!important;grid-template-columns:none!important}
+.owner-onboarding .ob-check>header{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important}
+.owner-onboarding .ob-check>header h2{flex:1 1 auto!important;min-width:0!important;font-size:1.05rem!important;line-height:1.25!important;margin:0!important}
+.owner-onboarding .ob-check-number{flex:0 0 28px!important;width:28px!important;height:28px!important}
+.owner-onboarding .ob-check-edit{flex:0 0 auto!important;min-height:36px!important;padding:6px 14px!important}
+.owner-onboarding .ob-check dl{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;margin:0!important;gap:0!important}
+.owner-onboarding .ob-check dl>div{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:14px!important;width:100%!important;min-width:0!important;padding:9px 0!important;font-size:.9rem!important}
+.owner-onboarding .ob-check dt{flex:0 0 auto!important;max-width:45%!important;margin:0!important}
+.owner-onboarding .ob-check dd{flex:1 1 auto!important;min-width:0!important;margin:0!important;text-align:right!important;justify-content:flex-end!important;overflow-wrap:anywhere!important;word-break:normal!important}
+.owner-onboarding .ob-check dd img{flex:0 0 34px!important;width:34px!important;height:34px!important}
+.owner-onboarding .ob-check-confirm{width:100%!important;min-height:46px!important}

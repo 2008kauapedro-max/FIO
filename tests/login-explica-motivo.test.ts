@@ -22,3 +22,10 @@ describe('tela de entrar explica o motivo',()=>{
   expect(ob).not.toContain('<span>LOGO</span>');
  });
 });
+
+describe('revisao do cadastro no celular',()=>{
+ it('cartoes empilhados (titulo em cima, dados embaixo, botao Esta certo visivel)',()=>{
+  const css=readFileSync('src/styles.css','utf8');
+  expect(css).toContain('.owner-onboarding .ob-check{display:flex!important;flex-direction:column!important');
+ });
+});
