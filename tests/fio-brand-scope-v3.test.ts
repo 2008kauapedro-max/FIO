@@ -29,7 +29,9 @@ describe('FIO: logo não vaza entre gestão e aplicativo dos clientes',()=>{
   const app=readFileSync('src/App.tsx','utf8');
   const auth=readFileSync('src/pages/Auth.tsx','utf8');
   const bootstrap=readFileSync('public/pwa-manifest-bootstrap.js','utf8');
-  expect(app).toContain("role==='CLIENT'?(data.shop.public_title||data.shop.name):'FIO'");
+  // Menu mostra o nome da barbearia; gestao aparece como "FIO Gestao" embaixo.
+  expect(app).toContain("<strong>{data.shop.public_title||data.shop.name}</strong>");
+  expect(app).toContain("t('app.fioManagement')");
   expect(app).toContain("if(membership.role!=='CLIENT')continue");
   expect(app).toContain('/manifest-owner.webmanifest');
   expect(app).toContain('/manifest-staff.webmanifest');

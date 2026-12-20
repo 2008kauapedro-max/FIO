@@ -25,7 +25,8 @@ describe('foto do servico',()=>{
  });
  it('previa do cliente usa a foto do servico no lugar da logo',()=>{
   expect(onboarding).toContain('services.find(s=>s.active&&s.image_path)');
-  expect(onboarding).toContain("photo?<img src={photo} alt={sample?.name??''}/>");
+  // Sem foto do servico: cartao de cor solida, sem a logo.
+  expect(onboarding).toContain("{photo&&<div className=\"ob-preview-logo\"><img src={photo} alt={sample?.name??''}/></div>}");
  });
  it('foto aparece no painel, no link da barbearia e na hora de agendar',()=>{
   expect(workspace).toContain('className="service-card-photo"');
